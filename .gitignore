@@ -1,0 +1,19 @@
+.DS_Store
+.yomiyasu/
+__pycache__/
+*.pyc
+*.olean
+*.sage.py
+
+# The manuscript is maintained separately until it is ready for release.
+paper/
+*.pdf
+
+# Local research notes are not part of the reproducibility artifact.
+/*.md
+!/README.md
+!/HGIDH_CANONICAL_ENCODING.md
+
+# Third-party trees not tracked as pinned submodules.
+vendor/CryptoVerif/
+vendor/richelot-isogenies/

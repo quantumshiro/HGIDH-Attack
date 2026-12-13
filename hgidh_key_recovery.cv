@@ -1,0 +1,38 @@
+(*
+  CryptoVerif model of the final HGIDH reduction.
+
+  This is intentionally protocol-level, not an encoding of genus-two
+  arithmetic.  The algebraic implementation and Lean lemmas establish the
+  equation recover(public(s)) = s after candidate regeneration.  CryptoVerif
+  is then asked whether the derived honest session key remains secret.
+*)
+
+type secretkey [large,fixed].
+type publickey [bounded].
+type sessionkey [fixed].
+
+fun public(secretkey): publickey.
+fun recover(publickey): secretkey.
+fun exchange(secretkey, publickey): sessionkey.
+
+equation forall s:secretkey; recover(public(s)) = s.
+
+query secret honest_session_key [cv_onesession].
+query secret honest_session_key.
+
+channel start, network.
+
+process
+  in(start, ());
+  new alice_secret:secretkey;
+  new bob_secret:secretkey;
+  let alice_public = public(alice_secret) in
+  let bob_public = public(bob_secret) in
+  let honest_session_key:sessionkey =
+    exchange(alice_secret, bob_public) in
+  let recovered_session_key:sessionkey =
+    exchange(recover(alice_public), bob_public) in
+  out(network, (alice_public, bob_public, recovered_session_key))
+
+(* CryptoVerif must NOT prove either secrecy query: the adversary computes
+   exchange(recover(alice_public), bob_public). *)

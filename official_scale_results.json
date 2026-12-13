@@ -1,0 +1,64 @@
+{
+  "artifact_version": 3,
+  "date": "2026-12-12",
+  "paper": {
+    "identifier": "ePrint 2026/546",
+    "pdf_sha256": "9df937a1c42db4f7f2497ec40d8267d2d68647ece8800634ff21dc794f785faf"
+  },
+  "environment": {
+    "os": "macOS 26.3.1 arm64",
+    "sage": "10.7",
+    "lean": "4.33.0",
+    "python": "3.14.6"
+  },
+  "sample_count": 8,
+  "sampling": "exact uniform reduced Mumford rejection sampling on normalized degree-5 model",
+  "chain_dispatcher": "canonical Jacobian/Product states with automatic four-way local quotient dispatch",
+  "levels": [
+    {
+      "level": "I",
+      "a": 430,
+      "N": "2^430",
+      "paper_p_bits": 434,
+      "f": 533,
+      "p_bits": 440,
+      "p": "1477832946966394320155294760148263613931620961175310234565865616467593157060398457080306358453506395125909515442428103784843226120191",
+      "candidate_count": 4,
+      "secret_in_list": true,
+      "elapsed_seconds": 91.84959804199752,
+      "repeat_elapsed_seconds": 94.70576683299441,
+      "degree5_exact_sampling_elapsed_seconds": 95.1136572079995,
+      "mixed_dispatcher_elapsed_seconds": 254.81986674999644
+    },
+    {
+      "level": "III",
+      "a": 600,
+      "N": "2^600",
+      "paper_p_bits": 610,
+      "f": 293,
+      "p_bits": 609,
+      "p": "1215808061682130936844135504061510217246646746047034011698727597599361273743982086895114165341501411726441980777111131230441779265095650165210854326395391360308926268396642290439815167",
+      "candidate_count": 4,
+      "secret_in_list": true,
+      "elapsed_seconds": 212.71422566600086,
+      "repeat_elapsed_seconds": 218.66709291600273,
+      "degree5_exact_sampling_elapsed_seconds": 224.35103737500322,
+      "mixed_dispatcher_elapsed_seconds": 651.4113257499994
+    },
+    {
+      "level": "V",
+      "a": 740,
+      "N": "2^740",
+      "paper_p_bits": 751,
+      "f": 1065,
+      "p_bits": 751,
+      "p": "6159513325617667346945640277909357925312905044217712770637461619443238767277417272114699726561116050993164752395617190616476285260104676063687227472360647891658337971054781784903379265955285518388841651906475570871311731261439",
+      "candidate_count": 4,
+      "secret_in_list": true,
+      "elapsed_seconds": 384.69803387499996,
+      "repeat_elapsed_seconds": 391.5542923340108,
+      "degree5_exact_sampling_elapsed_seconds": 413.2917624170077,
+      "mixed_dispatcher_elapsed_seconds": 1477.4677292499982
+    }
+  ]
+}

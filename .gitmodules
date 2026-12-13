@@ -1,0 +1,6 @@
+[submodule "vendor/FESTA-SageMath"]
+	path = vendor/FESTA-SageMath
+	url = https://github.com/FESTA-PKE/FESTA-SageMath.git
+[submodule "vendor/two-isogenies"]
+	path = vendor/two-isogenies
+	url = https://github.com/ThetaIsogenies/two-isogenies.git

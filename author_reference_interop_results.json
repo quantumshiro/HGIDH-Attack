@@ -1,0 +1,68 @@
+{
+  "artifact": {
+    "repository": "https://github.com/College-of-Computing/Gluing_ODH",
+    "repository_commit": "e3c2c53",
+    "archive_path": "HOGIDH_SageMath.zip",
+    "archive_sha256": "741d75bdf0bbff0dc47b165ef448b2a288bd86c3cfafa40d6d2fe22ff9a41ade",
+    "pyc_path": "HOGIDH_SageMath/__pycache__/HGIDH.cpython-312.pyc",
+    "pyc_sha256": "78e429c9e51b8ddd1c9399882921701b72b34a8f893f01eb0a0a8181dd84e353",
+    "pyc_timestamp": "2026-01-30T20:07:55",
+    "pyc_recorded_source_size": 48252,
+    "strict_decompiled_sha256": "3df0f0214053acc157b5b5ca4ff6b9e8305112ebc3875f1b980a8818dd1421b4",
+    "universal_fallback_proven": true,
+    "universal_fallback_condition": "FromProdToJac construction returns successfully"
+  },
+  "levels": [
+    {
+      "level": 1,
+      "a": 430,
+      "declared_prime_bits": 434,
+      "actual_prime_bits": 440,
+      "cofactor": 533,
+      "kernel_inputs_are_2_torsion": true,
+      "public_P_equals_Q": true,
+      "public_P_valid_mumford": false,
+      "public_Q_valid_mumford": false,
+      "public_point": "(x^2 + x + i, 2*x + 3)",
+      "shared_divisor": "(x^2 + x + i, 2*x + 3)",
+      "same_parity_alt_same_public": true,
+      "honest_shared_equal": true,
+      "recovered_without_public_key": true,
+      "recovered_session_key_hex": "5ce0763edda98847f51af9a0ade03f20"
+    },
+    {
+      "level": 3,
+      "a": 600,
+      "declared_prime_bits": 610,
+      "actual_prime_bits": 611,
+      "cofactor": 1248,
+      "kernel_inputs_are_2_torsion": true,
+      "public_P_equals_Q": true,
+      "public_P_valid_mumford": false,
+      "public_Q_valid_mumford": false,
+      "public_point": "(x^2 + x + i, 2*x + 3)",
+      "shared_divisor": "(x^2 + x + i, 2*x + 3)",
+      "same_parity_alt_same_public": true,
+      "honest_shared_equal": true,
+      "recovered_without_public_key": true,
+      "recovered_session_key_hex": "96d88b7587b656a219a9d4e3fa38b8761d85d654a905e443"
+    },
+    {
+      "level": 5,
+      "a": 740,
+      "declared_prime_bits": 751,
+      "actual_prime_bits": 751,
+      "cofactor": 1065,
+      "kernel_inputs_are_2_torsion": true,
+      "public_P_equals_Q": true,
+      "public_P_valid_mumford": false,
+      "public_Q_valid_mumford": false,
+      "public_point": "(x^2 + x + i, 2*x + 3)",
+      "shared_divisor": "(x^2 + x + i, 2*x + 3)",
+      "same_parity_alt_same_public": true,
+      "honest_shared_equal": true,
+      "recovered_without_public_key": true,
+      "recovered_session_key_hex": "f82e10011677c19896d88b7587b656a219a9d4e3fa38b8761d85d654a905e443"
+    }
+  ]
+}
