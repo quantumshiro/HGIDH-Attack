@@ -1,0 +1,114 @@
+diff --git a/avisogenies_sage/analytic_theta_point.py b/avisogenies_sage/analytic_theta_point.py
+index 6abcd07..1b602bf 100644
+--- a/avisogenies_sage/analytic_theta_point.py
++++ b/avisogenies_sage/analytic_theta_point.py
+@@ -117,7 +117,7 @@ class AnalyticThetaPoint:
+             for (idxa, a), (idxb, b) in product(enumerate(twotorsion), repeat=2):
+                 Db = D(list(b))
+                 point[idxa + 2 ** g * idxb] = sum(
+-                    (-1) ** (a * beta) * th[Db + beta] for beta in twotorsion) / 2 ** g
++                    (-1) ** ZZ(a * beta) * th[Db + beta] for beta in twotorsion) / 2 ** g
+
+             return thc.point(point)
+
+@@ -417,7 +417,7 @@ class AnalyticThetaNullPoint:
+         if self._curve is None:
+             if self.dimension() == 2:
+                 idx = lambda c: ZZ(list(c), 2)
+-                k = self.level()/2
++                k = ZZ(self.level()) // 2
+                 F = self._R
+                 l = (self[0]*self[idx([0,1,0,0])]/(self[idx([1,0,0,0])]*self[idx([1,1,0,0])]))**k
+                 m = (self[idx([0,0,0,1])]*self[idx([0,1,0,0])]/(self[idx([1,0,0,1])]*self[idx([1,1,0,0])]))**k
+@@ -435,6 +435,24 @@ class AnalyticThetaNullPoint:
+         """
+         if self._wp is not None:
+             return self._wp
++        if self._curve is None and self.dimension() == 2:
++            idx = lambda c: ZZ(list(c), 2)
++            exponent = ZZ(self.level()) // 2
++            field = self._R
++            l = (self[0]*self[idx([0, 1, 0, 0])]
++                 /(self[idx([1, 0, 0, 0])]
++                   * self[idx([1, 1, 0, 0])]))**exponent
++            m = (self[idx([0, 0, 0, 1])]
++                 * self[idx([0, 1, 0, 0])]
++                 /(self[idx([1, 0, 0, 1])]
++                   * self[idx([1, 1, 0, 0])]))**exponent
++            n = (self[0]*self[idx([0, 0, 0, 1])]
++                 /(self[idx([1, 0, 0, 0])]
++                   * self[idx([1, 0, 0, 1])]))**exponent
++            # The order is part of the theta marking.  Sorting finite-field
++            # roots destroys the characteristic/Weierstrass correspondence.
++            self._wp = [field(0), field(1), l, m, n]
++            return self._wp
+         C = self.curve()
+         f, h = C.hyperelliptic_polynomials()
+         if h != 0:
+diff --git a/avisogenies_sage/ep_elements.py b/avisogenies_sage/ep_elements.py
+index 4bd5a1e..1c556c7 100644
+--- a/avisogenies_sage/ep_elements.py
++++ b/avisogenies_sage/ep_elements.py
+@@ -235,9 +235,14 @@ class EpElement(namedtuple('EpElement', ['sign', 'power', 'numer', 'denom'], def
+         if level == 4:
+             if rac is None:
+                 raise TypeError('Missing root of <a_2-a_1>.')
+-            ff = self.sign * rac ** self.power
+-            ff *= prod(thO[elem] ** multi for elem, multi in self.numer.items())
+-            ff /= prod(thO[elem] ** multi for elem, multi in self.denom.items())
++            coefficient_ring = (thc.base_ring() if hasattr(thc, 'base_ring')
++                                else thc._R)
++            ff = (coefficient_ring(self.sign)
++                  * coefficient_ring(rac) ** ZZ(self.power))
++            ff *= prod(thO[elem] ** ZZ(multi)
++                       for elem, multi in self.numer.items())
++            ff /= prod(thO[elem] ** ZZ(multi)
++                       for elem, multi in self.denom.items())
+             return ff
+
+         raise NotImplementedError('Only implemented for level 2 and 4.')
+diff --git a/avisogenies_sage/theta_null_point.py b/avisogenies_sage/theta_null_point.py
+index f0a0d27..131ef81 100644
+--- a/avisogenies_sage/theta_null_point.py
++++ b/avisogenies_sage/theta_null_point.py
+@@ -307,7 +307,7 @@ class Variety_ThetaStructure(AlgebraicScheme):
+             for (idxa, a), (idxb, b) in product(enumerate(twotorsion), repeat=2):
+                 Db = D(list(b))
+                 point[idxa + 2 ** g * idxb] = sum(
+-                    (-1) ** (a * beta) * O[Db + beta] for beta in twotorsion) / 2 ** g
++                    (-1) ** ZZ(a * beta) * O[Db + beta] for beta in twotorsion) / 2 ** g
+             th = analytic_theta_point.AnalyticThetaNullPoint(R, n, g, point)
+             self._with_theta_basis[label] = th
+             return th
+@@ -394,7 +394,17 @@ class Variety_ThetaStructure(AlgebraicScheme):
+         k20, l20, tkl2 = tools.reduce_twotorsion_couple(k2, l2)
+         for t in twotorsion:
+             self._riemann[(idxchi, idx(i + t), idx(j + t))] = [i, j, kk0, ll0, i20, j20, k20, l20, t + tkl + tij2 + tkl2]  # DIFF Maybe we only need to store the sum of all twotorsion.
+-        return self._riemann[(idxchi, idxi, idxj)]
++        key = (idxchi, idxi, idxj)
++        if key in self._riemann:
++            return self._riemann[key]
++        # ``reduce_twotorsion_couple`` may exchange i and j while choosing
++        # its canonical representative.  Riemann's bilinear relation is
++        # symmetric in this pair, but older versions of this routine only
++        # cached the exchanged key and then raised KeyError here.
++        exchanged_key = (idxchi, idxj, idxi)
++        if exchanged_key in self._riemann:
++            return self._riemann[exchanged_key]
++        raise KeyError(key)
+
+     def _addition_formula(self, P, Q, L):
+         """
+diff --git a/avisogenies_sage/theta_point.py b/avisogenies_sage/theta_point.py
+index 826835d..a1ce53b 100644
+--- a/avisogenies_sage/theta_point.py
++++ b/avisogenies_sage/theta_point.py
+@@ -314,7 +314,7 @@ class VarietyThetaStructurePoint(AdditiveGroupElement, SchemeMorphism_point):
+         D = point0._D
+         mPcoord = [0] * len(point0)
+         for i, val in zip(D, self):
+-            mPcoord[-i] = val
++            mPcoord[tools.idx(-i, point0.level())] = val
+         return point0.point(mPcoord)
+
+     def _rmul_(self, k):

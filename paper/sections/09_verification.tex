@@ -1,0 +1,295 @@
+\section{独立実装照合と条件付き含意の機械検査}
+\label{sec:verification}
+
+Dartois--Maino--Pope--Robertの公開theta実装は、level-2 theta構造を用いて
+\((2,2)\)-同種写像鎖を計算する\cite{DMPR23,ThetaRepo}。本実装は
+HLP/Richelot/Mumfordを用い、楕円曲線の直積を独立した表現として扱うため、式と表現の両方が独立して
+いる。
+
+\Cref{eq:order16-state-sequence}の位数16核を2倍して位数8核を作り、両実装で
+三段の商を計算した結果を\Cref{tab:theta-crosscheck}に示す。
+
+\begin{table}[H]
+  \centering
+  \caption{同一の位数8核に対する独立実装照合。}
+  \label{tab:theta-crosscheck}
+  \begin{tabularx}{\linewidth}{lXX}
+    \toprule
+    項目 & Mumford座標実装 & 独立theta実装\\
+    \midrule
+    表現 & HLP/Richelot/Mumford & level-2 theta\\
+    中間曲面 & Elliptic product, Jacobian, Jacobian, Elliptic product & theta鎖\\
+    核生成元 & 両方を零へ送る & 両方を零へ送る\\
+    終域 & 楕円曲線直積 & 楕円曲線直積\\
+    順序を除いた\(j\)-不変量 & \(9\mid9\) & \(9\mid9\)\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+核消去、次数一致、および終域二因子の順序を除いた\(j\)-不変量の一致から、両者は終域
+同型を除いて同じ商を計算している。この照合は全入力に対する証明ではないが、
+実装固有の符号・因子順序・分裂処理の誤りを検出する独立な検査である。
+
+以下の機械検査は攻撃全体の形式検証ではない。通常の数学的証明から与えた仮定の間を結ぶ
+等式と、正確な鍵回復等式を用いるプロトコル項の書換えだけを対象とする。局所商、偏極、
+標本化、計算量、および実装との対応は検査範囲に含まれない。
+
+\paragraph{代数層の形式モデル。}
+この層はLean 4.33.0で検査した\cite{Lean15}。モデル内の\(A\)と\(J\)は構造を持たない型、
+\(\phi\)と\(\phi^\dagger\)はそれらの間の関数、部分群と捻れ集合は型上の述語として表現される。
+したがって、このモデルはアーベル多様体、偏極、有限集合の位数を内部化していない。
+一方、行列回復は結合則を満たす二項演算、右単位元、および認証済み右逆元のみを仮定するため、
+\(2\times2\)行列環に限らない含意として検査される。
+
+未証明の公理や証明省略は導入せず、幾何学から供給される事実を各定理の仮定として受け取る。
+
+\begin{theorem}[機械検査した条件付き恒等式]
+\label{thm:lean-core}
+公開生成部分群を\(P=\langle D_P,D_Q\rangle\)、随伴核を
+\(K^\dagger=\ker\phi^\dagger\)、秘密核を\(K_M=\ker\phi\)とする。
+また、\(\mathsf{Adm}\)を許容秘密鍵候補の集合とし、
+\(\mathsf{pk}\)、\(\mathsf{rec}\)、\(\mathsf{ex}\)をそれぞれ公開鍵生成、
+鍵回復、鍵共有とする。次の含意はLeanで検査される。
+\begin{align}
+ P\subseteq K^\dagger\ \land\ K^\dagger\subseteq P
+ &\Longrightarrow K^\dagger=P,
+ \tag{L1}\label{eq:lean-l1}\\
+ \phi^\dagger(J[N])\subseteq K_M\ \land\
+ K_M\subseteq\phi^\dagger(J[N])
+ &\Longrightarrow \phi^\dagger(J[N])=K_M,
+ \tag{L2}\label{eq:lean-l2}\\
+ Y=MX\ \land\ XX^{-1}=1
+ &\Longrightarrow YX^{-1}=M,
+ \tag{L3}\label{eq:lean-l3}\\
+ B^{-1}=1-M
+ &\Longrightarrow M=1-B^{-1}\qquad(M,B^{-1}\in\Z),
+ \tag{L4}\label{eq:lean-l4}\\
+ \begin{gathered}
+   c,s\in\mathsf{Adm},\quad
+   \operatorname{Inj}_{\mathsf{Adm}}(\mathsf{pk}),\\[-1mm]
+   \mathsf{pk}(c)=\mathsf{pk}(s)
+ \end{gathered}
+ &\Longrightarrow c=s,
+ \tag{L5}\label{eq:lean-l5}\\
+ \forall s,\ \mathsf{rec}(\mathsf{pk}(s))=s
+ &\Longrightarrow
+ \mathsf{ex}(\mathsf{rec}(\mathsf{pk}(s_A)),\mathsf{pk}(s_B))
+ =\mathsf{ex}(s_A,\mathsf{pk}(s_B)).
+ \tag{L6}\label{eq:lean-l6}
+\end{align}
+式\eqref{eq:lean-l3}では積の結合則、右単位元、および\(X^{-1}\)が
+\(X\)の右逆元であることを仮定する。
+\end{theorem}
+
+\begin{proof}
+式\eqref{eq:lean-l1}は二つの包含を点ごとの同値へまとめ、
+式\eqref{eq:lean-l2}は像の存在証人を導入・除去する。
+式\eqref{eq:lean-l3}は
+\[
+ YX^{-1}=(MX)X^{-1}=M(XX^{-1})=M
+\]
+から従う。式\eqref{eq:lean-l4}は整数の加法群で両辺を移項すれば得られる。
+式\eqref{eq:lean-l5}は候補集合上の単射性を適用し、
+式\eqref{eq:lean-l6}は回復等式を一回書き換えて得る。
+これら六つの導出に対して証明項を構成し、カーネルで型検査した。
+\end{proof}
+
+\begin{proposition}[リストからのセッション鍵回復]
+\label{prop:list-session-recovery}
+公開鍵\(p_A\)に対する候補集合\(\List(p_A)\)が真の秘密鍵\(s_A\)を含み、
+\(1\leq\#\List(p_A)\leq32\)とする。候補\(\widehat s\)を一様に選び、
+\[
+  \mathcal B(p_A,p_B)=\mathsf{exchange}(\widehat s,p_B)
+\]
+を出力する攻撃者は、正直なセッション鍵を少なくとも\(1/32\)の確率で出力する。
+\end{proposition}
+
+\begin{proof}
+\(\widehat s=s_A\)となる確率は\(1/\#\List(p_A)\geq1/32\)である。この事象では
+\(\mathcal B(p_A,p_B)=\mathsf{exchange}(s_A,p_B)\)が成立する。
+\end{proof}
+
+\Cref{thm:list-recovery}は、鍵生成アルゴリズムに従って生成され検証を通過する
+すべての理想化HGIDH鍵について、真の秘密を含む候補集合を
+返す。従って上の攻撃の成功確率は鍵生成分布上で少なくとも\(1/32\)である。この結論は
+一意回復を仮定しない。一方、以下のプロトコルモデルは、正確な書換えを検査するため
+一意回復の場合を別に扱う。
+
+\Cref{thm:lean-core}の六つの含意は独立に検査した。各式の左辺は本文の証明から仮定として与える。
+とくに、位数比較から得る逆包含、像が秘密核全体に一致すること、\(X^{-1}\)の存在、
+候補集合上の単射性は
+Leanの結論ではない。式\eqref{eq:lean-l4}は整数上の加法恒等式のみを扱い、
+\(M_2(\Z/2^a\Z)\)における逆元の存在は本文で証明する。Richelot対応、HLP公式、偏極の降下、
+有限体因数分解、theta同種写像、標本分布、および期待計算量も形式化の対象外である。
+
+\paragraph{プロトコル層のモデルと証明フロー。}
+この層はCryptoVerif 2.13で検査した。秘密鍵、公開鍵、セッション鍵をそれぞれ抽象型とし、
+公開鍵生成\(\mathsf{public}\)、鍵回復
+\(\mathsf{recover}\)、鍵共有\(\mathsf{exchange}\)を抽象関数として宣言する
+\cite{Blanchet08}。\Cref{cor:unique-recovery}の結論を
+\begin{equation}
+ \mathsf{recover}(\mathsf{public}(s))=s
+ \label{eq:cv-exact-recovery}
+\end{equation}
+という等式でモデルへ渡す。プロセスはAliceとBobの秘密鍵を生成し、正直な共有鍵
+\[
+ K=\mathsf{exchange}(s_A,\mathsf{public}(s_B))
+\]
+と、攻撃者が公開鍵から計算する値
+\[
+ K'=\mathsf{exchange}
+   (\mathsf{recover}(\mathsf{public}(s_A)),\mathsf{public}(s_B))
+\]
+を定める。公開通信路へ\((\mathsf{public}(s_A),\mathsf{public}(s_B),K')\)を出力する
+ため、\Cref{eq:cv-exact-recovery}の下では\(K'=K\)である。
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    node distance=7mm and 10mm,
+    every node/.style={font=\small},
+    term/.style={
+      draw=black,
+      rounded corners=2pt,
+      fill=white,
+      align=center,
+      inner sep=5pt
+    },
+    game/.style={term,text width=0.38\linewidth,minimum height=31mm},
+    wide/.style={term,text width=0.86\linewidth},
+    hop/.style={->,line width=1pt},
+    meta/.style={->,dashed,line width=0.8pt},
+    entail/.style={->,densely dotted,line width=1pt}
+  ]
+    \node[term] (corollary) {\Cref{cor:unique-recovery}};
+    \node[term,right=of corollary] (theory) {
+      \(\mathcal E=\{\,
+      \mathsf{recover}(\mathsf{public}(s))=s
+      \mid s:\mathsf{SK}\,\}\)
+    };
+
+    \coordinate (headmid) at ($(corollary.south)!0.5!(theory.south)$);
+    \node[wide,below=8mm of headmid] (prefix) {
+      \(\Sigma:\quad
+      s_A,s_B\xleftarrow{\$}\mathsf{SK};\quad
+      p_A\coloneqq\mathsf{public}(s_A);\quad
+      p_B\coloneqq\mathsf{public}(s_B);\quad
+      K\coloneqq\mathsf{exchange}(s_A,p_B)\)\\[1mm]
+      \(Q_1\coloneqq\mathsf{secret}(K)[\mathsf{cv\_onesession}],\qquad
+      Q_\infty\coloneqq\mathsf{secret}(K)\)
+    };
+
+    \node[game,below left=10mm and 1mm of prefix.south] (gameone) {
+      \(G_1\)\\[1mm]
+      \(\begin{aligned}
+        \widehat s_A&\coloneqq\mathsf{recover}(p_A);\\
+        K'&\coloneqq\mathsf{exchange}(\widehat s_A,p_B);\\
+        O_1&\coloneqq(p_A,p_B,K');\\
+        &\mathsf{out}(c,O_1).
+      \end{aligned}\)
+    };
+    \node[game,below right=10mm and 1mm of prefix.south] (gametwo) {
+      \(G_2\)\\[1mm]
+      \(\begin{aligned}
+        \widehat s_A&\coloneqq s_A;\\
+        K'&\coloneqq\mathsf{exchange}(s_A,p_B)=K;\\
+        O_2&\coloneqq(p_A,p_B,K);\\
+        &\mathsf{out}(c,O_2).
+      \end{aligned}\)
+    };
+
+    \coordinate (gamesmid) at ($(gameone.south)!0.5!(gametwo.south)$);
+    \node[wide,below=8mm of gamesmid] (witness) {
+      \(\mathcal B(p_A,p_B)
+        \coloneqq\mathsf{exchange}(\mathsf{recover}(p_A),p_B)
+        =K=\pi_3(O_2)\)\\[1mm]
+      \(G_2\nvDash Q_1,\qquad
+        G_2\nvDash Q_\infty,\qquad
+        \Pr[\mathcal B(p_A,p_B)=K]=1\)
+    };
+
+    \node[wide,below=7mm of witness] (probability) {
+      \(E_{\mathrm{rec}}\coloneqq
+        \{\mathsf{recover}(p_A)=s_A\}\subseteq
+        E_{\mathrm{sess}}\coloneqq
+        \{\mathcal B(p_A,p_B)=K\}\)\\[1mm]
+      \(\epsilon_{\mathrm{sess}}
+        =\Pr[E_{\mathrm{sess}}]
+        \geq\Pr[E_{\mathrm{rec}}]
+        =\epsilon_{\mathrm{rec}}\)
+    };
+
+    \draw[meta] (corollary) -- node[above] {\(\mathsf{model}\)} (theory);
+    \draw[meta] (theory.south) -- (theory.south |- prefix.north);
+    \draw[hop] (prefix.south -| gameone.north) -- (gameone.north);
+    \draw[hop] (prefix.south -| gametwo.north) -- (gametwo.north);
+    \draw[hop] (gameone) --
+      node[above,fill=white,inner sep=2pt]
+        {\(\mathsf{simp}_{\mathcal E}\;[\Delta\Pr=0]\)}
+      (gametwo);
+    \draw[entail] (gametwo.south) -- (gametwo.south |- witness.north);
+    \draw[entail] (witness) -- (probability);
+  \end{tikzpicture}
+  \caption{一意鍵回復からセッション鍵回復へのゲーム変換。}
+  \label{fig:cryptoverif-proof-flow}
+\end{figure}
+
+実際の変換では、初期ゲームの項
+\begin{equation}
+ \mathsf{exchange}(\mathsf{recover}(p_A),p_B)
+ \label{eq:cv-game-one-term}
+\end{equation}
+が、式\eqref{eq:cv-exact-recovery}により
+\begin{equation}
+ \mathsf{exchange}(s_A,p_B)
+ \label{eq:cv-game-two-term}
+\end{equation}
+へ置き換えられる。後者は\(K\)の定義そのものである。モデルにおける\(K'\)の公開出力は、
+正直なプロトコルがセッション鍵を送信することを意味しない。公開関数\(\mathsf{recover}\)と
+\(\mathsf{exchange}\)を用いて攻撃者が計算できる項を、攻撃者知識へ明示的に加えている。
+
+\begin{proposition}[一意鍵回復からセッション鍵回復への帰着]
+\label{prop:cv-session-recovery}
+式\eqref{eq:cv-exact-recovery}がすべての許容秘密鍵について成立するとする。このとき、
+公開鍵\(p_A=\mathsf{public}(s_A)\)、\(p_B=\mathsf{public}(s_B)\)から
+\[
+ \mathcal B(p_A,p_B)
+ =\mathsf{exchange}(\mathsf{recover}(p_A),p_B)
+\]
+を出力する攻撃者\(\mathcal B\)は、正直なセッション鍵
+\(K=\mathsf{exchange}(s_A,p_B)\)を確率1で回復する。回復器が確率的であり、
+秘密鍵回復の成功確率を\(\epsilon_{\mathrm{rec}}\)、セッション鍵回復の成功確率を
+\(\epsilon_{\mathrm{sess}}\)とすれば、
+\[
+ \epsilon_{\mathrm{sess}}\geq\epsilon_{\mathrm{rec}}
+\]
+である。
+\end{proposition}
+
+\begin{proof}
+式\eqref{eq:cv-exact-recovery}を\(s_A\)へ適用すると、
+\[
+ \mathcal B(p_A,p_B)
+ =\mathsf{exchange}(s_A,p_B)=K
+\]
+を得る。確率的回復器については、\(\mathsf{recover}(p_A)=s_A\)が成立するすべての実行で
+同じ等式が成立する。したがって秘密鍵回復の成功事象はセッション鍵回復の成功事象に含まれる。
+\end{proof}
+
+CryptoVerifはGame 1からGame 2への書換えを出力し、one-sessionと通常の二つの
+secrecy queryを証明できないと報告する。後者だけでは攻撃の証明にならない。
+証明を与えるのは、検査された項書換え、公開関数からなる攻撃者\(\mathcal B\)、および
+\Cref{prop:cv-session-recovery}の等式である。この機械検査は式\eqref{eq:cv-exact-recovery}を
+仮定する一意回復の場合だけを扱う。一般のリスト回復から得る非無視成功確率は
+\Cref{prop:list-session-recovery}の初等的な確率評価によるものであり、機械検査の対象外である。
+
+\paragraph{信頼基盤と実装との対応。}
+代数層の信頼計算基盤（trusted computing base; TCB）はLeanカーネルと、入力として与えた
+定義・定理文である。自動化戦術が生成する証明項もカーネルで検査される。ただし、幾何学側から
+引数として渡す逆包含、像が秘密核全体に一致すること、および可逆性は信頼計算基盤に含まれず、
+形式化していない定理であり、本稿の通常の証明に依存する。プロトコル層ではCryptoVerifのゲーム変換系、
+モデルの操作的意味、および式\eqref{eq:cv-exact-recovery}が信頼境界に入る。
+
+実装と形式モデルの間に検証済みの洗練定理はない。両者の対応はアルゴリズム記述、
+公開鍵再生成、既知解試験（KAT）、および独立theta実装照合で検査する。したがって形式化の
+保証範囲は攻撃の論理接続部であり、実装全体ではない。

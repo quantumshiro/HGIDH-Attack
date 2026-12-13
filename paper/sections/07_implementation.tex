@@ -1,0 +1,141 @@
+\section{実装}
+\label{sec:implementation}
+
+攻撃の明示公式による分岐をSageMath 10.7で実装した。通常チャートが定義される入力では高速な
+評価式を用い、例外時には固定次数の代数的対応へ切り替える。理論アルゴリズムの
+\Cref{alg:local-dispatch}が用いるlevel~4のtheta座標フォールバックについては、
+(m=4,d=2,n=8)における良いリフト（good lift）の構成、商theta零点、および点像の計算を
+実装した。theta構造の変更による入力核の座標位置合わせ、商の構成、およびJacobian型終域の
+\(A'[8]\)基底の再生成も一つの状態遷移として実装した。返り値は次段のtheta局所商へ
+そのまま入力できる。Jacobian・楕円直積状態では明示公式による分岐を使用する。
+
+中間状態の集合を
+\begin{equation}
+ \mathfrak S
+ =\mathfrak S_J\sqcup\mathfrak S_P\sqcup\mathfrak S_\Theta
+ \label{eq:implementation-state-space}
+\end{equation}
+とする。\(\mathfrak S_J\)の元は、平方因子を持たない五次モデル
+\(C:y^2=h(x)\)、そのJacobianの群演算、未処理部分の核の二生成元、および評価対象点からなる。
+\(\mathfrak S_P\)の元は、二本のWeierstrass曲線、それぞれの群演算、未処理部分の核の二生成元、
+および点対からなる。\(\mathfrak S_\Theta\)の元はlevel~4 theta零点、ラベル付き
+\(A[8]\)基底、未処理部分の核、および評価点からなる。実装上の局所商記録は
+\begin{equation}
+ \mathsf{Step}:(\mathsf S,L)\longmapsto
+ (\mathsf S,\mathsf S',q_{\mathrm{raw}},\ell)
+ \label{eq:implementation-step-interface}
+\end{equation}
+である。ここで\(L\subset\mathsf S[2]\)は最大等方部分群、
+\(q_{\mathrm{raw}}\)は通常チャート上の直接評価器、\(\ell\)は四種類の遷移を示すラベルである。
+随伴同種写像、例外分母の一覧、および降下証明書は共通記録に含めない。評価器は直接評価を試み、
+指定した算術例外が生じた場合にランダム平行移動を行う。数学上の事後条件は
+\begin{equation}
+ \ker q=L,\qquad q^\dagger q=[2],\qquad
+ \mathsf S'\in\mathfrak S,\qquad \pi_{\mathsf S'}=[-p]
+ \label{eq:implementation-step-postcondition}
+\end{equation}
+であるが、実装はこれらを一つの証明書として検証しない。四つの状態遷移における\(q\)の構成は
+\Cref{alg:richelot-step,alg:split-jacobian,alg:product-step}に、例外点での評価は
+\Cref{alg:translation-evaluation}に与えた。
+
+\begin{figure}[tb]
+  \centering
+  \begin{tikzpicture}[
+      node distance=8mm,
+      looptest/.style={
+        draw=black,
+        diamond,
+        aspect=2.1,
+        align=center,
+        inner sep=1.5pt,
+        minimum width=20mm,
+        line width=0.8pt
+      }
+    ]
+    \node[state] (input) {検証済み公開鍵\\\(C,D_P,D_Q\)};
+    \node[state,below=of input] (state)
+      {\((\mathsf S_i,H_i)\)\\Jacobian / 楕円直積 / \(\Theta_4\)};
+    \node[attackbox,below left=8mm and 10mm of state] (construct)
+      {局所商の構成\\Richelot/HLP/Vélu/分裂};
+    \node[attackbox,below right=8mm and 10mm of state] (eval)
+      {例外点を含む評価\\直接評価 / 平行移動};
+    \node[state,below=22mm of state] (next)
+      {\((\mathsf S_{i+1},H_{i+1})\)\\正規化・押し出し};
+    \node[looptest,below=of next] (test) {\(i+1<a\)};
+    \node[attackbox,right=16mm of test,minimum width=20mm] (increment)
+      {\(i\gets i+1\)};
+    \node[attackbox,below=of test] (recover)
+      {捩れ標本の像\\座標回復・候補列挙};
+
+    \draw[maparrow] (input) -- node[right,annotation]{\(i\gets0\)} (state);
+    \draw[maparrow] (state) -- (construct);
+    \draw[maparrow] (state) -- (eval);
+    \draw[maparrow] (construct) -- (next);
+    \draw[maparrow] (eval) -- (next);
+    \draw[maparrow] (next) -- (test);
+    \draw[maparrow] (test) -- node[above,annotation]{\(\top\)} (increment);
+    \draw[maparrow] (increment.east) --
+      ([xshift=6mm]eval.east |- increment.east) |- (state.east);
+    \draw[maparrow] (test) -- node[right,annotation]{\(\bot\)} (recover);
+  \end{tikzpicture}
+  \caption{実装の状態遷移。局所商を\(i=0,\ldots,a-1\)について反復し、
+    各段で基礎体上の正規形へ戻す。}
+  \label{fig:implementation-architecture}
+\end{figure}
+
+式\eqref{eq:implementation-step-interface}を反復し、各段で未処理部分の核の生成元と評価対象点を
+\(q\)で次状態へ送る。状態が\(\mathfrak S_J\)に属するときはRichelot行列式で
+Jacobian終域と積終域を判別する。状態が\(\mathfrak S_P\)に属するときは、局所核と
+二因子の交わりから直積型とグラフ型を判別する。この排他的な場合分けは
+\Cref{alg:local-dispatch}に従い、現在状態と局所核によって決まる。
+状態が\(\mathfrak S_\Theta\)に属するときは、theta構造を変更して核の座標位置を合わせ、
+level~4局所商を計算して終域の\(A'[8]\)基底を再生成する。具体的には、theta構造\(M\)が
+定める座標表示を\(\Theta_M\)、\(Z(r)=(\mathbb Z/r\mathbb Z)^2\)、
+\(\mu_{2,4}:Z(2)\to Z(4),\ x\mapsto2x\)と書き、核\(L\)を
+\begin{equation}
+ L=\Theta_M\bigl(\mu_{2,4}(Z(2))\times\{0\}\bigr)
+ \label{eq:theta-kernel-coordinate-alignment}
+\end{equation}
+と表示するtheta構造を選ぶ\cite[Remark~18]{DequayLubicz26}。以下、この操作を
+核の座標位置合わせと呼ぶ。
+
+明示公式による分岐の実装は、局所核の二生成元が非零、独立な2捩れ点であることを共通に検査する。
+各構成器と回帰試験は、適用可能な場合に次も検査する。
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.3em]
+  \item 局所核が対応する二次分割または積上の核分類と整合する。
+  \item 構成した写像が三つの非零核点を消す。
+  \item 随伴同種写像の評価器を持つ構成器の単体試験では、標本点上で\(q^\dagger q=[2]\)が成立する。
+  \item 一時拡大体の出力がFrobenius固定であり、\(k\)へ正しく降下する。
+  \item Jacobian出力は次数5モデルへ正規化される。
+\end{enumerate}
+
+level~4局所商の回帰試験には、Dequay--Lubiczの一次元既知解を二つテンソル積した
+主偏極アーベル曲面を用いる。二つの\(8\)-捩れ半点を良いリフトへ正規化し、16個の商theta
+零点座標を既知解と照合する。さらに非零の\(8\)-捩れ点を写し、その像の位数が4である
+ことを検査する。さらに、\(A[2]\)の15個の最大等方部分群すべてについて核の座標位置合わせ、
+整合するアフィンリフト、および商theta零点のRiemann関係を検査する。所定の座標部分群と
+一致しない核を入力した試験では、終域の\(A'[8]\)を再生成し、その状態から第2段の
+局所商と\(A''[8]\)の再生成まで実行する。
+
+ランダム平行移動による評価は試行上限を256回とし、上限に達した場合は未検査値を
+返さずエラーとする。従って実装版は明示的失敗を許す256回上限付きであり、無制限再試行の
+Las Vegas アルゴリズムとは区別する。明示公式による分岐で構成式が退化した場合は
+theta座標フォールバックへ移る。同フォールバックでの\(A[8]\)再生成も、試行上限に
+達した場合は値を返さずエラーとする。
+
+局所商を最後まで構成した後は、その像から秘密行列の座標を回復する。点
+\(T=xP+yQ\in E[N]\)の座標は、二つのWeilペアリング値を位数\(2^a\)の根の
+群へ移し、ビット単位の離散対数で求める。第\(j\)ビットを決める際には既知の
+下位ビットを除去し、残りを\(2^{a-1-j}\)乗して\(\{1,-1\}\)のどちらかを検査する。
+これは\(O(a^2)\)回の群演算であり、\(N\)に対する全探索は行わない。
+
+この座標回復を各標本へ適用する。随伴像から独立な二標本を得た後、終域の楕円直積を
+初期楕円直積へ移す偏極付き同型を
+列挙する。各候補で\(X\)の可逆性、\(\det M=-1\)、\(I-M\)の可逆性を検査する。
+同一行列を除去し、リストを鍵生成器へ戻す。
+
+再生成比較では、曲線を基礎体上の正規形へ移し、因子交換と曲線同型を列挙して、
+二公開点のMumford因子類を比較する。
+
+\input{sections/a_attack_pseudocode}

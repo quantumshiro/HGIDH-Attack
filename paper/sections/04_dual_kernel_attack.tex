@@ -1,0 +1,221 @@
+\section{公開随伴核からの秘密核回復}
+\label{sec:dual-kernel-attack}
+
+同種写像の計算法は\Cref{sec:complete-dual}で与える。
+
+\subsection{随伴核の同定と秘密核の回復}
+
+公開情報から決定される随伴同種写像の核を、本稿では\emph{公開随伴核}と呼ぶ。
+
+\begin{lemma}[公開随伴核]
+\label{lem:public-dual-kernel}
+\(\phi:A\to J\)をHGIDH鍵生成で用いる偏極付き\((N,N)\)-isogenyとし、
+\(D_P,D_Q\)を\Cref{eq:model-public-key}で定める。公開鍵がV2--V3を通過するならば
+\begin{equation}
+  \boxed{\ker\phi^\dagger=\langle D_P,D_Q\rangle.}
+  \label{eq:dual-kernel-exposed}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+偏極付き\((N,N)\)-isogenyの随伴関係から
+\[
+  \phi^\dagger\circ\phi=[N]_A.
+\]
+したがって
+\[
+ \phi^\dagger(D_P)=[N](P_1,P_2)=0,
+ \qquad
+ \phi^\dagger(D_Q)=[N](Q_1,Q_2)=0.
+\]
+よって\(\langle D_P,D_Q\rangle\subseteq\ker\phi^\dagger\)である。
+V2--V3より左辺の位数は\(N^2\)である。一方、随伴同種写像の次数は元の写像と等しく、
+\[
+  \#\ker\phi^\dagger=\deg\phi^\dagger=\deg\phi=N^2.
+\]
+有限部分群の包含と位数一致から\Cref{eq:dual-kernel-exposed}が従う。
+\end{proof}
+
+この補題はHGIDH固有の公開鍵構造を用いる。一般の同種写像問題では終域と次数だけ
+から随伴核は得られない。HGIDHでは、対角基底の二つの像とその独立性証明が随伴核
+の生成系になる。
+
+随伴核が既知になれば、次に必要なのはその核を持つ商写像である。商の普遍性は、
+計算した商写像と真の随伴同種写像の関係を次のように与える。
+
+\begin{lemma}[随伴同種写像の商表示]
+\label{lem:dual-quotient}
+\(H=\langle D_P,D_Q\rangle\)とし、偏極付き商写像を
+\[
+  \psi:J\longrightarrow B=J/H
+\]
+とする。このとき、積偏極付きアーベル曲面\(A\)への偏極付き同型
+\(\iota:B\xrightarrow{\sim}A\)が存在して
+\begin{equation}
+  \phi^\dagger=\iota\circ\psi
+  \label{eq:dual-factorization}
+\end{equation}
+を満たす。
+\end{lemma}
+
+\begin{proof}
+\Cref{lem:public-dual-kernel}より\(\ker\psi=H=\ker\phi^\dagger\)である。同一核を
+持つ二つの全射準同型は商の普遍性により一意な終域同型を介して分解する。
+さらに両写像は\([N]\)に対応する主偏極を降下させるため、この同型は偏極を保存する。
+\end{proof}
+
+\begin{figure}[tb]
+  \centering
+  \begin{tikzcd}[column sep=5.5em,row sep=3.2em]
+    J \arrow[r,"\psi"] \arrow[dr,"\phi^\dagger"']
+      & B=J/H \arrow[d,"\iota","\sim"'] \\
+      & A=E_1\times E_2
+  \end{tikzcd}
+  \caption{公開随伴核を持つ商写像\(\psi\)と、未知の随伴同種写像\(\phi^\dagger\)の分解。}
+  \label{fig:dual-factorization}
+\end{figure}
+
+\Cref{lem:dual-quotient}は存在命題である。\(\psi\)を多項式時間で構成・評価できる
+こと、および\(\iota\)の有限な曖昧性を列挙できることは
+\Cref{sec:complete-dual}で証明する。
+
+終域同型の曖昧性を除けば、随伴同種写像から元の秘密核を得る操作は単なる捩れ像の
+計算である。
+
+\begin{lemma}[秘密核の随伴像表示]
+\label{lem:original-kernel-image}
+\begin{equation}
+  \boxed{K_M=\phi^\dagger(J[N]).}
+  \label{eq:kernel-as-dual-image}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+随伴関係から\(\phi\phi^\dagger=[N]_J\)である。任意の\(T\in J[N]\)について
+\[
+  \phi(\phi^\dagger(T))=[N]T=0
+\]
+なので、\(\phi^\dagger(J[N])\subseteq\ker\phi=K_M\)である。
+また\(\ker\phi^\dagger\subset J[N]\)であり、準同型定理から
+\[
+ \#\phi^\dagger(J[N])
+ =\frac{\#J[N]}{\#\ker\phi^\dagger}
+ =\frac{N^4}{N^2}
+ =N^2.
+\]
+一方\(\#K_M=N^2\)であるから、包含は等号である。
+\end{proof}
+
+計算した写像が\(\psi=\iota^{-1}\phi^\dagger\)であれば、得られる部分群は
+\[
+  \psi(J[N])=\iota^{-1}(K_M)\subset B[N]
+\]
+である。したがって、\(B\to A\)の偏極付き同型候補を列挙すれば秘密核候補を得る。
+
+\subsection{秘密行列の復元と候補数}
+
+回復された核候補\(K\subset A[N]\)の生成元を公開基底に関して列ベクトルで表し、
+\begin{equation}
+  K=\im
+  \begin{pmatrix}
+    X\\Y
+  \end{pmatrix},
+  \qquad
+  X,Y\in M_2(R)
+  \label{eq:XY-kernel}
+\end{equation}
+とする。上半分が\(E_1[N]\)、下半分が\(E_2[N]\)の座標である。
+
+\begin{lemma}[行列回復]
+\label{lem:matrix-recovery}
+\(K=K_M=\Graph(M)\)であり、\Cref{eq:XY-kernel}の二列が\(K\)の基底ならば
+\(X\in\operatorname{GL}_2(R)\)であり、
+\begin{equation}
+  \boxed{M=YX^{-1}\pmod{2^a}.}
+  \label{eq:M-YX}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+グラフ\(K_M\)から第一因子への射影は同型であるため、核基底の第一成分から
+なる\(X\)は可逆となる。各列の下成分は上成分へ\(M\)を作用させたものであり、
+\(Y=MX\)を満たす。右から\(X^{-1}\)を掛ければ\Cref{eq:M-YX}を得る。
+\end{proof}
+
+楕円曲線捩れ点の座標はWeilペアリングで回復できる。例えば
+\(T=xP_i+yQ_i\)に対し
+\[
+ e_N(T,Q_i)=e_N(P_i,Q_i)^x,
+ \qquad
+ e_N(P_i,T)=e_N(P_i,Q_i)^y.
+\]
+位数\(2^a\)の根の群での離散対数は、Pohlig--Hellman型のビット持ち上げにより
+\(\poly(a,\log p)\)時間で計算できる。一般位数の離散対数を解く必要はない。
+
+残る問題は、\Cref{eq:dual-factorization}の終域同型が一意でないことである。
+初期曲線を\(E:y^2=x^3+x\)、\(p>3\)とする。積偏極を保つ自己同型を
+\(u=(u_{ij})\in M_2(\End(E))\)で表すと、随伴条件は
+\[
+  u^\dagger u=I
+\]
+である。第一列について
+\(\deg u_{11}+\deg u_{21}=1\)であり、非零準同型の次数は1以上である。
+したがって各列には次数1の自己同型が一つだけ現れ、他方は零である。直交条件から
+異なる列は異なる行に非零成分を持つ。よって\(u\)は単項行列である。
+\(\#\Aut(E)=4\)であり、二因子の交換があるので
+\begin{equation}
+  \Aut(E\times E,\lambda_{\mathrm{prod}})
+  \simeq(C_4\times C_4)\rtimes S_2,
+  \qquad
+  \#\Aut(E\times E,\lambda_{\mathrm{prod}})=32.
+  \label{eq:aut32}
+\end{equation}
+
+\begin{theorem}[多項式時間リスト鍵回復]
+\label{thm:list-recovery}
+\(p>3\)、\(a\ge3\)とする。HGIDH鍵生成アルゴリズムに従って生成され、V1--V3を通過する公開鍵に対し、
+古典的なLas Vegas アルゴリズム
+\(\Adv\)が存在し、
+\[
+  \Adv(\PK)=\List,
+  \qquad
+  M\in\List,
+  \qquad
+  \#\List\le32
+\]
+を満たす。実行時間は\(\poly(a,\log p)\)である。
+\end{theorem}
+
+\begin{proof}
+\Cref{lem:public-dual-kernel}で公開随伴核を得る。
+\Cref{thm:complete-dual-chain}でその核を持つ商写像\(\psi\)を構成し、
+\Cref{lem:original-kernel-image}に従い\(J[N]\)の標本を押し出す。
+\Cref{lem:effective-theta-interfaces}により終域\(B\)から公開積\(A\)への偏極付き同型を
+すべて列挙する。\(B\to A\)の偏極付き同型集合は、存在すれば\Cref{eq:aut32}の自己同型群のtorsor
+なので高々32個である。各同型について像部分群がグラフになる候補だけを残し、
+\Cref{lem:matrix-recovery}で\(M\)を得る。真の\(\iota\)に対応する候補は必ず含まれる。
+各段階の多項式時間性は\Cref{sec:complexity-sampling}で示す。
+\end{proof}
+
+\begin{corollary}[鍵回復困難性に対する攻撃]
+\label{cor:list-breaks-key-recovery-hardness}
+\Cref{thm:list-recovery}の出力から一候補を一様に選ぶ多項式時間アルゴリズムは、真の
+秘密行列を少なくとも\(1/32\)の確率で出力する。したがって、一般の一意性を仮定しなくても
+理想化HGIDHの鍵生成アルゴリズムが出力する鍵について、秘密鍵回復困難性は成立しない。
+\end{corollary}
+
+\begin{proof}
+出力リストは真の秘密を含み、大きさは高々32である。従って一様に選んだ候補が真の秘密で
+ある確率は少なくとも\(1/32\)であり、これは無視できない定数である。
+\end{proof}
+
+\begin{corollary}[公開鍵再生成による一意回復]
+\label{cor:unique-recovery}
+\(\List\)中で元の公開鍵の正規化表現を再生成する候補が一つだけならば、秘密行列と秘密核を
+一意に回復できる。
+\end{corollary}
+
+\begin{proof}
+候補数は定数である。各候補について鍵生成アルゴリズムを再実行し、曲線同型と二公開点を
+比較すればよい。一致候補が一つという仮定から、その候補は真の秘密である。
+\end{proof}

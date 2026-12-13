@@ -1,0 +1,15 @@
+.texlive-cache/
+.qa/
+.yomiyasu/
+qa/
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.run.xml
+*-SAVE-ERROR
+/math_preliminaries_ja.tex

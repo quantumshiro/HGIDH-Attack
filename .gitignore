@@ -4,10 +4,12 @@ __pycache__/
 *.pyc
 *.olean
 *.sage.py
+.sage-cache/
+.texmf-var/
 
-# The manuscript is maintained separately until it is ready for release.
-paper/
+# The Japanese manuscript source is tracked together with its release PDF.
 *.pdf
+!paper/hgidh_dual_kernel_attack_ja.pdf
 
 # Local research notes are not part of the reproducibility artifact.
 /*.md

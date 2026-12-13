@@ -1,0 +1,87 @@
+\section{符号化、通信量、および再現性}
+\label{sec:encoding}
+
+随伴核攻撃は復号済みの曲線と捩れ点を入力とするため、特定のバイト配置には依存
+しない。一方、公開鍵サイズ、異なる実装間の鍵共有、既知解試験（KAT）、KDF
+入力、および非正規符号化の拒否を主張するには、一意に定まる通信符号化仕様が必要である。
+
+提案論文は共有値のMumford表現について
+\(\operatorname{coeffs}(u)\Vert\operatorname{coeffs}(v)\)をハッシュすると述べるが、
+\(\F_{p^2}\)基底、バイト順、固定幅、係数順、次数に応じた埋め草、恒等元、符号、
+不正入力の拒否を定めない。公開実装もSageの辞書と多項式の組を返すだけで、
+符号化器、構文解析器、テストベクトルを含まない。このため、既存実装との
+バイト単位比較に用いる列は定義されていない。
+
+原仕様が通信符号化を定めないため、以下の通信量とKATは、本稿が比較用に定義する
+正規符号化プロファイルv1に対する結果であり、HGIDH原仕様の通信符号化形式ではない。有限体を
+\[
+  \F_{p^2}=\F_p[i]/(i^2+1)
+\]
+とし、\(L=\lceil\log_2(p)/8\rceil\)バイトとする。\(a+bi\)は
+\[
+  \operatorname{I2OSP}(a,L)\Vert\operatorname{I2OSP}(b,L)
+\]
+とビッグエンディアン固定幅で符号化する。Mumford因子は
+\[
+ \texttt{deg\_u}\Vert u_0\Vert u_1\Vert v_0\Vert v_1
+\]
+とし、各体要素欄は\(2L\)バイトである。次数0,1では未使用欄を零に固定する。
+
+公開鍵フレームは
+\begin{lstlisting}
+"HGPK" || version || parameter_id || flags || degree_h
+|| h0 || ... || h6 || D_P || D_Q
+\end{lstlisting}
+である。復号器は固定長、体要素の範囲、曲線の無平方性、Mumford合同、非恒等元、
+非重複を検査する。意味検証器は正確な位数\(N\)と2で還元した独立性を別に検査する。
+
+このフレームでは、公開鍵サイズは\(10+30L\)、四スカラー秘密鍵は
+\(4\lceil a/8\rceil\)バイトである。
+プロファイルv1の実測値を\Cref{tab:wire-sizes}に示す。
+
+\begin{table}[tb]
+  \centering
+  \caption{正規符号化プロファイルv1のサイズ。単位はバイト。}
+  \label{tab:wire-sizes}
+  \begin{tabular}{lrrrr}
+    \toprule
+    水準 & 公開鍵 & 二公開鍵通信 & 秘密鍵 & KDF入力\\
+    \midrule
+    I   & 1660 & 3320 & 215 & 449\\
+    III & 2320 & 4640 & 300 & 625\\
+    V   & 2830 & 5660 & 370 & 761\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+同じ規則に基づき、共有値フレームを
+\begin{lstlisting}
+"HGSS" || version || parameter_id || flags || reserved
+|| canonical_Mumford_divisor
+\end{lstlisting}
+とする。Level IはSHA-256、Level III/VはSHA-512を用い、最初にフレームをハッシュした後
+1000回更新し、\(\lambda/8\)バイトを出力する。マジック値、版、パラメータIDにより
+領域とパラメータを分離し、Python/Sageの\texttt{str()}はハッシュしない。
+
+三水準すべてについてKATをSage実装で生成し、標準ライブラリだけを用いる独立Python検査器で
+全バイト、サイズ、SHA-256指紋、導出鍵を再構成した。さらに55個の不正符号化を用い、
+切り詰め、余分な末尾バイト、範囲外の整数成分、埋め草違反、特異曲線、
+Mumford違反などの拒否を確認した。
+
+\begin{table}[tb]
+  \centering
+  \caption{相互運用性の検査範囲。}
+  \label{tab:interop-levels}
+  \begin{tabularx}{\linewidth}{lXX}
+    \toprule
+    層 & 比較対象 & 結果\\
+    \midrule
+    数学的対象 & 曲線・点・核 & 独立実装間で一致\\
+    算術・KDF & 共有値・導出鍵 & 公開成果物と一致\\
+    通信符号化 & 正規バイト列 & 比較不能\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+プロファイルv1の二実装間では正規バイト列が一致したが、公開実装には符号化器がなく、
+同実装との通信符号化レベルの比較はできない。

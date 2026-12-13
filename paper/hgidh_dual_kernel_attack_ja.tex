@@ -1,0 +1,236 @@
+\documentclass[a4paper,10pt]{ltjsarticle}
+
+\usepackage[haranoaji]{luatexja-preset}
+\usepackage{amsmath,amssymb,mathrsfs,mathtools,amsthm,aliascnt,bm}
+\usepackage{booktabs,longtable,tabularx,multirow}
+\usepackage{xcolor,geometry,enumitem,float}
+\usepackage{tikz,tikz-cd}
+\usepackage{listings}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\usepackage[
+  backend=biber,
+  style=numeric,
+  sorting=nyt,
+  maxbibnames=20,
+  giveninits=true,
+  doi=true,
+  url=true
+]{biblatex}
+
+\geometry{top=24mm,bottom=25mm,left=24mm,right=24mm}
+\addbibresource{references.bib}
+\usetikzlibrary{
+  arrows.meta,
+  calc,
+  fit,
+  matrix,
+  positioning,
+  shapes.geometric,
+  backgrounds
+}
+
+\definecolor{neutralgray}{gray}{0.35}
+
+\tikzset{
+  >=Latex,
+  state/.style={
+    draw,
+    rounded corners=2pt,
+    align=center,
+    minimum width=34mm,
+    minimum height=10mm,
+    fill=white,
+    line width=0.8pt
+  },
+  jacstate/.style={state,draw=black,fill=white},
+  prodstate/.style={state,draw=black,fill=black!7,densely dashed},
+  kernel/.style={
+    draw=black,
+    fill=black!5,
+    densely dashed,
+    rounded corners=2pt,
+    align=center,
+    inner sep=4pt
+  },
+  attackbox/.style={
+    draw=black,
+    fill=black!5,
+    rounded corners=2pt,
+    align=center,
+    minimum width=33mm,
+    minimum height=11mm
+  },
+  maparrow/.style={->,line width=0.9pt},
+  dualarrow/.style={->,line width=0.9pt,dashed},
+  localmap/.style={->,line width=1pt,draw=black},
+  annotation/.style={font=\small,align=center,text=black}
+}
+
+\newtheoremstyle{jplain}
+  {3pt}{3pt}{\normalfont}{}{\bfseries}{．}{0.5em}{}
+\theoremstyle{jplain}
+\newtheorem{definition}{定義}[section]
+\newaliascnt{lemma}{definition}
+\newtheorem{lemma}[lemma]{補題}
+\aliascntresetthe{lemma}
+\newaliascnt{theorem}{definition}
+\newtheorem{theorem}[theorem]{定理}
+\aliascntresetthe{theorem}
+\newaliascnt{proposition}{definition}
+\newtheorem{proposition}[proposition]{命題}
+\aliascntresetthe{proposition}
+\newaliascnt{corollary}{definition}
+\newtheorem{corollary}[corollary]{系}
+\aliascntresetthe{corollary}
+\newaliascnt{remark}{definition}
+\newtheorem{remark}[remark]{注意}
+\aliascntresetthe{remark}
+\renewcommand{\proofname}{証明}
+\makeatletter
+\renewenvironment{proof}[1][\proofname]{%
+  \par\pushQED{\qed}\normalfont
+  \topsep6\p@\@plus6\p@\relax
+  \trivlist
+  \item[\hskip\labelsep\bfseries #1\unskip．]\ignorespaces
+}{%
+  \popQED\endtrivlist\@endpefalse
+}
+\makeatother
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\muN}{\boldsymbol{\mu}}
+\newcommand{\Jac}{\operatorname{Jac}}
+\newcommand{\Pic}{\operatorname{Pic}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\Graph}{\operatorname{Graph}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\PPAS}{\mathrm{PPAS}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\negl}{\operatorname{negl}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\PK}{\mathsf{PK}}
+\newcommand{\SK}{\mathsf{SK}}
+\newcommand{\Adv}{\mathcal{A}}
+\newcommand{\List}{\mathcal{L}}
+\newcommand{\sample}{\mathrel{\xleftarrow{\$}}}
+\DeclareMathOperator{\im}{Im}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Span}{Span}
+\DeclareMathOperator{\rank}{rank}
+
+\floatname{algorithm}{アルゴリズム}
+\algrenewcommand\algorithmicrequire{\textbf{Input:}}
+\algrenewcommand\algorithmicensure{\textbf{Output:}}
+\algrenewcommand\algorithmicreturn{\textbf{return}}
+\algnewcommand\algorithmicassert{\textbf{assert}}
+\algnewcommand\Assert[1]{\State \algorithmicassert\ #1}
+\makeatletter
+\renewcommand{\theHALG@line}{\thealgorithm.\arabic{ALG@line}}
+\makeatother
+
+\crefname{equation}{式}{式}
+\Crefname{equation}{式}{式}
+\crefname{figure}{図}{図}
+\Crefname{figure}{図}{図}
+\crefname{table}{表}{表}
+\Crefname{table}{表}{表}
+\crefname{algorithm}{アルゴリズム}{アルゴリズム}
+\Crefname{algorithm}{アルゴリズム}{アルゴリズム}
+\crefname{section}{節}{節}
+\Crefname{section}{節}{節}
+\crefname{subsection}{節}{節}
+\Crefname{subsection}{節}{節}
+\crefname{lemma}{補題}{補題}
+\Crefname{lemma}{補題}{補題}
+\crefname{theorem}{定理}{定理}
+\Crefname{theorem}{定理}{定理}
+\crefname{proposition}{命題}{命題}
+\Crefname{proposition}{命題}{命題}
+\crefname{corollary}{系}{系}
+\Crefname{corollary}{系}{系}
+\crefname{definition}{定義}{定義}
+\Crefname{definition}{定義}{定義}
+\crefname{remark}{注意}{注意}
+\Crefname{remark}{注意}{注意}
+\newcommand{\crefpairconjunction}{および}
+\newcommand{\crefmiddleconjunction}{，}
+\newcommand{\creflastconjunction}{，および}
+\newcommand{\crefrangeconjunction}{から}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  frame=single,
+  breaklines=true,
+  columns=fullflexible,
+  showstringspaces=false,
+  backgroundcolor=\color{neutralgray!4}
+}
+
+\hypersetup{
+  hidelinks,
+  pdfauthor={Hiro Nakanishi},
+  pdftitle={HGIDHに対する公開随伴核を用いた鍵回復攻撃}
+}
+
+\title{HGIDHに対する公開随伴核を用いた\\
+鍵回復攻撃}
+\author{Hiro Nakanishi\\
+  \texttt{quantumsity@protonmail.com}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Hyperelliptic Gluing Isogeny Diffie--Hellman（HGIDH）は、楕円曲線の直積から
+種数2曲線のJacobianへの偏極付き\((N,N)\)-isogenyを用いる鍵共有方式である。
+本稿は、鍵生成アルゴリズムに従って生成され、公開鍵検証を通過するHGIDH公開鍵から、秘密gluing核の
+定数個の候補を古典確率的多項式時間で
+回復する攻撃を示す。
+中心となる観察は、公開される二つの捩れ点像が秘密同種写像の随伴同種写像の
+核に属し、公開鍵検証の独立性条件と次数比較により随伴核全体を生成することで
+ある。このため、鍵回復は未知核の探索から、既知核を持つ随伴同種写像の計算へ
+帰着する。
+
+攻撃はFrobeniusがスカラー倍写像\([-p]\)として作用する主偏極アーベル曲面を対象とする。
+Jacobianと楕円曲線直積の間に生じる四種類の局所\((2,2)\)-商を明示公式による分岐で扱い、
+退化時にはlevel~4のtheta座標フォールバックを用いる。これにより任意の最大等方
+\(2\)-捩れ核を処理できる。例外点は一様標本によるランダム平行移動で評価する。
+指数\(a\)、評価点数\(t\)に対し
+\(O((a^2+at)\poly(\log p))\) の期待ビット計算量を得る。
+
+提案された三つの指数\(N=2^{430},2^{600},2^{740}\)に合わせて独自生成した実験では、
+いずれも公開鍵から
+4個の秘密行列候補を回復し、全候補の公開鍵を再生成することで真の秘密を一意に
+選別した。単一の位数16核から途中で楕円曲線直積へ分裂する同種写像鎖を検証し、別の
+位数8インスタンスでは独立実装との終域一致を得た。攻撃証明の一部をなす条件付き恒等式と、一意鍵回復を
+仮定したセッション鍵回復への書換えを機械検査した。さらに公開成果物を監査した結果、当該成果物
+には高位数HGIDHが実装されておらず、無効な公開点と固定共有値が返されることが分かった。
+\end{abstract}
+
+\noindent\textbf{キーワード：}
+同種写像暗号、種数2曲線、Richelot同種写像、gluing isogeny、鍵回復、
+アーベル曲面、機械検査
+
+\input{sections/01_introduction}
+\input{sections/12_related_work}
+\input{sections/math_preliminaries_ja}
+\input{sections/03_hgidh_model}
+\input{sections/04_dual_kernel_attack}
+\input{sections/05_complete_dual_isogeny}
+\input{sections/06_complexity_sampling}
+\input{sections/07_implementation}
+\input{sections/08_experiments}
+\input{sections/09_verification}
+\input{sections/10_author_artifact}
+\input{sections/11_encoding_reproducibility}
+\input{sections/13_limitations}
+\input{sections/14_conclusion}
+
+\printbibliography[title={参考文献}]
+\end{document}

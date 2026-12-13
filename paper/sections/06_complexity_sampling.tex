@@ -1,0 +1,146 @@
+\section{例外集合、標本化、および計算量}
+\label{sec:complexity-sampling}
+
+\subsection{例外集合とランダム平行移動}
+
+楕円直積表現は二つの射影Weierstrass三次曲線の積で表し、Jacobian表現は平方因子を
+持たない五次モデルの被約Mumfordチャートとtheta因子で覆う。いずれも次元と次数が固定された
+射影多様体である。曲線係数と核係数はパラメータとみなし、以下の次数は入力点座標
+に関する次数である。
+
+四つの明示分岐は、固定個数の固定次数有理式、Cantor演算、および固定次数の
+座標変換からなる。分岐数とatlasのチャート数も入力サイズに依存しない。したがって、
+各直接評価器の極と未定義点を含む閉集合\(Z_q\)には、\(p\)、\(a\)、および入力点に
+依存しない絶対定数\(D\)が存在して
+\begin{equation}
+  \dim Z_q\leq1,
+  \qquad \deg Z_q\leq D
+  \label{eq:exceptional-degree-constant}
+\end{equation}
+となる。ここで必要なのは\(D\)の存在であり、数値的な最小上界ではない。例外集合が
+真の閉集合であることは、各式が至る所定義された同種写像を非空な稠密チャート上で
+表すことから従う。
+
+この次数上界から、平行移動評価の停止性を定量化できる。\(Q=p^2\)とする。
+次元1、次数\(D\)以下の例外集合について有限体上の点数評価から
+\[
+  \#Z_q(k)\le DQ
+\]
+である\cite{LachaudRolland16}。Frobeniusがスカラー倍写像であることから
+\begin{equation}
+  \#A(k)=(p+1)^4.
+  \label{eq:exact-A-count}
+\end{equation}
+固定入力\(P\)に対し、平行移動が失敗するのは
+\(S\in Z_q\cup(Z_q-P)\)のときだけなので
+\begin{equation}
+  \Pr[\mathrm{failure}]
+  \le\frac{2Dp^2}{(p+1)^4}
+  <\frac{2D}{p^2}.
+  \label{eq:translation-failure}
+\end{equation}
+したがって、十分大きい\(p\)に対する期待試行回数は
+\((1-2D/p^2)^{-1}=1+O(p^{-2})\)である。この議論は期待多項式時間性を与えるが、
+具体的な失敗確率の数値評価は主張しない。
+
+\subsection{正規化と一様標本化}
+
+現在のJacobianを平方因子を持たない六次モデル
+\(C:y^2=h(x)\)で表す。\(J[2]\)上のFrobenius作用は自明なので、六つの
+Weierstrass点はすべて\(k\)-有理である。根\(r\in k\)を一つ選び、
+\begin{equation}
+  X=\frac1{x-r},
+  \qquad
+  Y=\frac{y}{(x-r)^3},
+  \qquad
+  f_5(X)=X^6h(r+1/X)
+  \label{eq:quintic-normalization}
+\end{equation}
+とすれば、\(f_5\)は平方因子を持たない五次多項式である。Mumford表現\((u,v)\)は
+\[
+ \widetilde u(X)=X^2u(r+1/X),
+ \qquad
+ \widetilde v(X)=X^3v(r+1/X)\bmod\widetilde u
+\]
+で移す。逆チャートに入らない点は\Cref{eq:complete-translation}で評価する。
+各段で係数を\(k\)上の定数個の元へ正規化するため、中間表現は
+\(O(\log p)\)ビットに保たれる。
+
+正規化は表現サイズを抑えるだけでなく、一様標本化アルゴリズムを簡潔にする。
+\Cref{eq:quintic-normalization}のモデル上で、各Jacobian点は一意な被約Mumford
+表現\((u,v)\)を持つ。\(u\)は次数0,1,2のモニック多項式なので、その総数は
+\[
+  S=1+Q+Q^2.
+\]
+各\(u\)について\(v^2\equiv f_5\pmod u\)の解は高々4個である。以下の棄却法を
+用いる。
+
+\begin{enumerate}[label=\arabic*.,leftmargin=2.3em]
+  \item \(S\)個の\(u\)から一様に一つ選ぶ。
+  \item 有効な\(v\)を固定順序ですべて求める。
+  \item 四つの欄から一様に一つ選び、有効解が入った欄なら返す。
+\end{enumerate}
+
+棄却前に各有効対が選ばれる確率は厳密に\(1/(4S)\)である。したがって受理後の分布
+は\(J(k)\)上一様である。\Cref{eq:exact-A-count}から受理確率は
+\begin{equation}
+  P_{\mathrm{acc}}
+  =\frac{(p+1)^4}{4(p^4+p^2+1)}
+  >\frac14,
+  \label{eq:sampler-acceptance}
+\end{equation}
+であり、期待試行回数は4未満である。
+
+\(p+1=Nf\)と書く。\(J(k)=J[p+1]\)なので
+\[
+ [f]:J(k)\twoheadrightarrow J[N]
+\]
+は全射である。有限群の全射準同型は各ファイバーの大きさが等しいので、一様な\(R\in J(k)\)
+に対する\([f]R\)は\(J[N]\)上一様である。さらに随伴同種写像を適用すれば、
+\Cref{lem:original-kernel-image}により秘密核上一様な標本を得る。
+
+この一様標本化アルゴリズムの出力を随伴同種写像へ通した後、必要なのは秘密核の基底を得ることである。
+秘密核の第一成分は\(R^2\)上一様である。\(t\)標本を2で還元した像が
+\(\F_2^2\)を生成する確率は
+\begin{equation}
+  P_t=(1-2^{-t})(1-2^{1-t}).
+  \label{eq:sample-success}
+\end{equation}
+特に\(P_2=3/8\)、\(P_8=32385/32768\approx0.98831\)である。定理のアルゴリズム
+は固定8点で停止せず、2で還元した階数が2になるまで標本を追加する。これは期待定数回で
+終了するLas Vegas アルゴリズムである。8標本は実験条件であり、定理の停止条件ではない。
+
+\subsection{補助処理を含む全体計算量}
+
+次数6以下の有限体多項式因数分解はCantor--Zassenhausにより期待
+\(\poly(\log p)\)ビット時間である。平方根は有限体指数演算または固定次数因数分解で
+求め、候補を二乗して検査する。補助次数2拡大の元\(z\)は
+\(z^{p^2}=z\)を検査してから固定サイズ線形代数で\(k\)へ降下させる。
+対合候補720個と楕円直積上の核15個の列挙はいずれも絶対定数である。
+
+theta座標フォールバックの初期変換では、level~2零点からまず\(4\)-捩れ基底を計算し、これを
+入力としてlevel~4零点を得た後、\(8\)-捩れ基底を計算する。各theta商の後にも、終域の
+level~4零点から次段用の\(8\)-捩れ基底を再計算する。これらを定めるRiemann関係、倍算関係、座標変換のグラフ方程式は、変数数と
+次数が\(g=2\)、level~4,~8だけで決まる零次元代数系である。従ってGröbner基底、三角化、
+有限体因数分解に必要な体演算数は入力サイズに依存せず、期待ビット時間は
+\(\poly(\log p)\)である。theta同種写像は\(m=4,d=2,n=8\)で実行され、その
+\(O(N_\beta n^{2g}\log d)\)体演算も絶対定数である\cite[Corollary~13]{DequayLubicz26}。
+
+theta構造とlevel~4 theta点のアフィンリフトを表す有限スキームの次数上界を
+\(D_\theta\)とし、
+式\eqref{eq:uniform-theta-field}の\(K\)を最初に一度だけ取る。各段の商は\(k\)上で定義され、
+そのtheta構造は同じ\(K\)上で取り直せるため、段ごとに拡大を重ねない。
+\([K:k]=O(1)\)なので\(K\)の一演算も\(\poly(\log p)\)ビット時間である。
+基礎PPAS、核、および商写像は\(k\)上にあり、theta構造の係数体と定義体を区別する。
+
+局所商構成、局所評価、倍算の費用を\(C_q,C_e,C_d=\poly(\log p)\)とする。
+単純な再倍算手順では、各段の\(2\)-捩れ核の計算に合計\(O(a^2)\)回の倍算が必要である。
+追加の\(t\)点を全鎖で評価する費用は\(O(at)\)である。従って
+\begin{equation}
+  \boxed{
+  T=O\!\left((a^2+at)\poly(\log p)\right)
+  }
+  \label{eq:total-complexity}
+\end{equation}
+の期待ビット時間を得る。出力される同種写像鎖は\(a\)個の固定サイズ記録なので、記述長も
+多項式である。

@@ -1,18 +1,21 @@
-# HGIDH dual-kernel key-recovery artifact
+# HGIDH adjoint-kernel key-recovery artifact
 
 This repository contains the implementation and verification artifacts for a
-dual-kernel key-recovery attack on Hyperelliptic Gluing Isogeny
+adjoint-kernel key-recovery attack on Hyperelliptic Gluing Isogeny
 Diffie--Hellman (HGIDH).  Given a validated public key, the implementation
-constructs the exposed dual kernel, evaluates the resulting isogeny chain,
+constructs the exposed adjoint kernel, evaluates the resulting isogeny chain,
 recovers a constant-size list of secret matrices, and regenerates the public
 key to select matching candidates.
 
-The manuscript is intentionally not included while it is under revision.
+The Japanese manuscript and its compiled PDF are included in `paper/`.
 
 ## Contents
 
 - `hgidh_official_scale.sage`: Level I, III, and V list and unique-key recovery.
-- `mixed_ppas_chain.sage`: Jacobian/product chain-state dispatcher.
+- `mixed_ppas_chain.sage`: Jacobian/product chain-state branching.
+- `theta_level4_fallback.sage`: the marked level-4 local `(2,2)` quotient,
+  including coordinate alignment for arbitrary kernels, even-degree good lifts, point
+  evaluation, and post-quotient `A[8]` regeneration.
 - `jacobian_product_involution.sage`, `product_local_quotient.sage`, and
   `odd_degree_normalization.sage`: local quotient and normalization routines.
 - `uniform_mumford_sampler.sage`: uniform Jacobian torsion sampling.
@@ -22,12 +25,21 @@ The manuscript is intentionally not included while it is under revision.
   known-answer tests, and malformed-input rejection.
 - `prepare_author_reference.sh` and the `author_*`/`recover_author_*` scripts:
   reproducible audit of the public HGIDH artifact.
+- [`paper/hgidh_dual_kernel_attack_ja.pdf`](paper/hgidh_dual_kernel_attack_ja.pdf):
+  the Japanese manuscript; its LaTeX sources and bibliography are in the same
+  directory.
 
 Third-party isogeny implementations are pinned as Git submodules.  Clone with
 
 ```sh
 git clone --recurse-submodules https://github.com/quantumshiro/HGIDH-Attack.git
 ```
+
+The level-4 fallback uses the `sage` branch of AVIsogenies at the commit
+recorded by the submodule.  It does not install the package globally; the
+verification scripts import it directly from `vendor/avisogenies-sage`.
+`prepare_avisogenies.sh` applies the four compatibility fixes recorded in
+`patches/avisogenies-sage.patch`; `verify.sh` invokes it automatically.
 
 ## Requirements
 
@@ -36,6 +48,7 @@ git clone --recurse-submodules https://github.com/quantumshiro/HGIDH-Attack.git
 - ripgrep
 - Lean 4.33.0
 - CryptoVerif 2.13
+- LuaLaTeX, `latexmk`, and Biber (to rebuild the manuscript)
 
 Set `CRYPTOVERIF_BIN` to the CryptoVerif executable unless it is available as
 `cryptoverif` on `PATH`.  A local `vendor/CryptoVerif/cryptoverif` executable is
@@ -63,6 +76,17 @@ sh verify_key_recovery.sh
 
 The latter two suites are substantially slower than the regression suite.
 Machine-readable reference results are included as JSON files.
+
+## Manuscript
+
+Build the Japanese manuscript with
+
+```sh
+make -C paper
+```
+
+The tracked PDF is the release build.  LaTeX intermediate files and local
+proofreading data are excluded from the repository.
 
 ## Public-artifact audit
 

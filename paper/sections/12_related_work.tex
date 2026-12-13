@@ -1,0 +1,94 @@
+\section{関連研究}
+\label{sec:related-work}
+
+Frey--Kaniは、楕円曲線の直積を捩れ群上の反等長写像のグラフで商し、主偏極付き
+アーベル曲面を得る枠組みを与えた\cite{FK91}。Howe--Leprévost--Poonenは
+\(2\)-捩れで二本の楕円曲線をglueする式を与え、商が種数2曲線のJacobianとなる条件と、
+その曲線から各楕円曲線への次数2被覆を記述した\cite{HLP00}。本稿が楕円曲線の直積から
+Jacobianへの局所商を計算する際は、この構成を用いる。逆向きの分裂はRichelot対応の
+可約な場合として扱う。
+
+Richelot対応は種数2 Jacobian間の\((2,2)\)-同種写像を計算する古典手法である
+\cite{Ric36}。KunzweilerはMumford座標による\((2^n,2^n)\)-同種写像鎖を与え、
+通常の評価式から外れる特殊な因子も扱う\cite{Kun24}。
+Lubicz--Robertは代数的theta座標で商のtheta零点、同種写像の有理式、およびペアリングを
+計算する一般手法を与えた\cite{LubiczRobert12}。
+Dartois--Maino--Pope--Robertはthetaモデルで楕円曲線の直積間の
+\((2^n,2^n)\)-同種写像鎖を計算し、中間曲面が楕円曲線の直積となる場合を
+Appendix~Aで扱う\cite{DMPR23}。同論文のSageMath実装とRust実装も公開されている
+\cite{ThetaRepo}。Dequay--Lubiczはtheta構造の対称整合性を特徴付け、次数とlevelが
+互いに素でない場合を含む一般同種写像アルゴリズムを与えた。とくにlevel~4座標で
+任意の\(2\)-isogenyの終域theta構造と点像を計算できる\cite{DequayLubicz26}。
+本稿が用いる任意核対応の一段の\((2,2)\)-商は、この結果を
+\(g=2,m=4,d=2,n=8\)に特殊化する。
+Tianは奇素数\(\ell\)に対するgluing写像とsplitting写像を
+構成した\cite{Tian24}。これらは既知核から商写像を計算する研究であり、HGIDH公開鍵から
+その核を導く攻撃は扱わない。
+
+この計算技術が攻撃へ使われた代表例がSIDHである。Castryck--Decruは公開補助捩れ
+点像と高次元の同種写像構成を用いてSIDH鍵を回復した
+\cite{CD22}。Robertは任意の初期曲線に対する古典多項式時間攻撃を与え
+\cite{Robert23}、Mainoらはpolarized productを用いる直接鍵回復攻撃を整理した
+\cite{MMPPW23}。これらはいずれも公開補助捩れ点像から秘密楕円同種写像の巡回核を
+回復するが、そのためにKaniの可約性判定、補助同種写像、または高次元への埋め込みを
+用いる。
+
+その後の研究は、高次元同種写像の計算と秘密写像の復元を実装可能な形へ進めた。
+Dartoisはlevel-2 theta座標による次元4の2-同種写像鎖を実装し、初期曲線の
+自己準同型環が未知の場合を含むSIDH鍵回復を報告した\cite{Dartois25}。
+Jao--Laflammeは、高次元表現から楕円同種写像を補間する一般アルゴリズムを与え、
+基礎素数によらないSIDH秘密写像の復元を実装した\cite{JaoLaflamme25}。
+CastryckらはSQIsign2D-Eastの署名が秘密次数に関するLegendre記号を漏らすことを示し、
+\(\widetilde O(2^{\lambda/2})\)時間の鍵回復攻撃を与えた\cite{CCILV24}。
+Dartois--Duparcは任意次元の2-同種写像計算を改良し、四本の楕円曲線の直積からの
+gluingに特化した評価法を構成した\cite{DartoisDuparc26}。最後の研究は既知核商の
+計算を対象とし、公開鍵から秘密核を導くものではない。
+
+SIDH攻撃と本攻撃はいずれも公開捩れ点像を用いるが、核の導出法は異なる。SIDH攻撃では
+補助捩れ点像をKani構成へ組み込み、秘密写像に関する追加の関係を作る。HGIDHでは
+公開された二点だけで随伴核への包含が得られ、位数の一致によって核全体が定まる。
+自己準同型環の計算、補助同種写像の探索、同種写像経路の探索は必要ない。
+
+HGIDH提案は
+GG2IHとGCOWを定義し、秘密gluing核または未知の種数2同種写像を
+求める問題の困難性を仮定する\cite{IdrisHedabou26}。しかし公開鍵は、未知の元写像
+\(\phi\)ではなく、随伴同種写像\(\phi^\dagger\)の核の生成系を含む。攻撃者が解くのは
+未知核問題ではなく、既知核商の計算である。従って提案された困難性仮定への帰着は、
+公開鍵が与えるこの追加情報を反映していない。
+
+\begin{table}[H]
+  \centering
+  \caption{2024年以降の関連研究における入力情報と計算課題。}
+  \label{tab:novelty-comparison}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{p{0.20\linewidth}p{0.18\linewidth}p{0.25\linewidth}X}
+    \toprule
+    研究 & 対象 & 入力情報 & 計算課題・出力\\
+    \midrule
+    Castryckら\cite{CCILV24}
+      & SQIsign2D-East
+      & 複数署名、Legendre記号
+      & 秘密次数・秘密写像、\(\widetilde O(2^{\lambda/2})\)\\
+    Jao--Laflamme\cite{JaoLaflamme25}
+      & SIDH
+      & 秘密写像の高次元表現
+      & 楕円同種写像の補間\\
+    Dartois\cite{Dartois25}
+      & SIDH、SQIsignHD
+      & 次元4の既知核、theta座標
+      & 2-同種写像鎖、SIDH鍵回復\\
+    Dartois--Duparc\cite{DartoisDuparc26}
+      & 高次元2-同種写像
+      & 既知核、level-2 theta座標
+      & 任意次元の商、四楕円直積gluing\\
+    Idris--Hedabou\cite{IdrisHedabou26}
+      & HGIDH
+      & 公開鍵\((C,D_P,D_Q)\)
+      & GG2IH・GCOWの定義\\
+    本稿
+      & HGIDH
+      & 同じ公開鍵、検証条件V1--V3
+      & 随伴核・秘密行列、\(\poly(a,\log p)\)、高々32候補\\
+    \bottomrule
+  \end{tabularx}
+\end{table}

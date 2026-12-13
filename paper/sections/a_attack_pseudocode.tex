@@ -1,0 +1,299 @@
+\subsection{鍵回復攻撃の実行仕様}
+\label{subsec:attack-spec}
+
+鍵回復アルゴリズムの入出力と状態表現を次のように定める。
+入力は公開パラメータ
+\(
+ \mathsf{par}=(k,p,N=2^a,f,E_1,E_2,
+ P_1,Q_1,P_2,Q_2)
+\)
+と公開鍵\(\PK=(C,D_P,D_Q)\)であり、\(p+1=Nf\)、\(f\)は奇数とする。
+Jacobian表現は
+\[
+ \mathsf{JState}=(C:y^2=h(x),\lambda_C,G_1,G_2)
+\]
+で表し、\(h\)は平方因子を持たない五次多項式、\(G_1,G_2\)は未処理部分の核の
+被約Mumford生成元である。楕円直積表現は
+\[
+ \mathsf{PState}=(E'_1,E'_2,\lambda_{\mathrm{prod}},G_1,G_2)
+\]
+で表し、点と核生成元を二因子上の点対として保持する。theta表現は
+\[
+ \mathsf{ThetaState}=(\Theta_4,\mathcal B_8,G_1,G_2)
+\]
+で表し、level~4 theta零点、\(A[8]\)の基底、および未処理部分の核の
+theta座標を保持する。\(\mathcal B_8\)は各theta商の直後にRemark~32の零次元代数系から
+再計算され、省略しない。従って次反復の\Call{ThetaIsogeny}{}が要求する入力は状態内に
+すべて存在する。各局所写像レコードは、終域状態、
+直接評価器、および遷移ラベルを含む。随伴同種写像の評価器、例外分母の一覧、基礎体降下証明書は
+共通レコードに含まれない。直接評価器を合成して一つの高次数有理式へ展開しない。
+
+\paragraph{全体手続き。}
+\Cref{alg:key-recovery}が公開鍵検証から候補再生成までをまとめる。検証V1--V3は
+\Cref{sec:hgidh-model}の条件であり、失敗した入力には攻撃を適用しない。
+
+\begin{algorithm}[H]
+\caption{HGIDH公開鍵からのリスト鍵回復}
+\label{alg:key-recovery}
+\begin{algorithmic}[1]
+\Require Public parameters \(\mathsf{par}\) and public key
+         \(\PK=(C,D_P,D_Q)\)
+\Ensure Candidate list \(\List\), or the secret matrix \(M\) if unique
+\Assert \(\PK\) passes V1--V3 and \(D_P,D_Q\) have exact order \(N\)
+\State \(\mathsf S_0\gets\mathsf{JState}(C,D_P,D_Q)\)
+\State \((\mathsf S_a,\mathcal Q)\gets\Call{BuildQuotientChain}{\mathsf S_0,a}\)
+\Comment{\(\mathcal Q=(q_0,\ldots,q_{a-1})\)}
+\State \(\mathcal T\gets[\,]\)
+\Repeat
+  \State \(T\gets\Call{UniformNTorsion}{C,N,f}\)
+  \State \(S\gets\Call{EvaluateChain}{\mathcal Q,T}\)
+  \State \(\mathcal T\gets\mathcal T\mathbin{\|}[S]\)
+\Until{\(\rank_{\F_2}\langle[2^{a-1}]S:S\in\mathcal T\rangle=2\)}
+\State \(\List\gets\Call{RecoverMatrixCandidates}{\mathsf S_a,\mathcal T,
+                 E_1,E_2,P_1,Q_1,P_2,Q_2}\)
+\State \(\mathcal L_{\mathrm{eq}}\gets\Call{RegenerateAndSelect}{\mathsf{par},\PK,\List}\)
+\If{\(\#\mathcal L_{\mathrm{eq}}=1\)}
+  \State \Return the unique \(M\in\mathcal L_{\mathrm{eq}}\)
+\Else
+  \State \Return \(\List\)
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+ここで停止条件の階数は、各標本を\([2^{a-1}]\)倍して得る終域の2-捩れ部分群の
+\(\F_2\)-階数である。楕円直積の2-捩れ点は二因子の三次多項式の根により明示できるので、
+終域同型を選ぶ前に群演算だけで階数を計算できる。
+秘密核は階数2なので、この値が2なら標本は秘密核を生成する。終域の因子順序や自己同型を
+まだ選んでいないため、この停止条件は特定の\(\iota:\mathsf S_a\to E_1\times E_2\)
+に依存しない。
+
+\paragraph{既知核鎖。}
+\Cref{alg:complete-chain}では、状態とともに未処理部分の核の二生成元を押し出す。
+第\(i\)段のループ不変条件は
+\begin{equation}
+ H_i=\langle G_{i,1},G_{i,2}\rangle
+ \simeq(\Z/2^{a-i}\Z)^2,
+ \qquad
+ H_i=q_{i-1}\cdots q_0(H_0)
+ \label{eq:algorithm-chain-invariant}
+\end{equation}
+である。
+
+\begin{algorithm}[H]
+\caption{最大等方\(2^a\)-核から得る局所\((2,2)\)-商鎖}
+\label{alg:complete-chain}
+\begin{algorithmic}[1]
+\Require A computational representation \(\mathsf S_0\in\mathcal S_p\),
+         exponent \(a\), and remaining-kernel generators \((G_{0,1},G_{0,2})\)
+\Ensure Codomain state \(\mathsf S_a\) and local-isogeny sequence \(\mathcal Q\)
+\State \(\mathcal Q\gets[\,]\)
+\For{\(i=0,\ldots,a-1\)}
+  \State \(r\gets a-i\)
+  \State \(L_i\gets\langle[2^{r-1}]G_{i,1},[2^{r-1}]G_{i,2}\rangle\)
+  \Assert \(L_i\simeq(\Z/2\Z)^2\) and \(L_i\) is maximal isotropic
+          for the product Weil pairing
+  \State \((\mathsf S_{i+1},q_i,\ell_i)\gets
+         \Call{LocalQuotient}{\mathsf S_i,L_i}\)
+  \State \((G_{i+1,1},G_{i+1,2})\gets
+         \Call{RemainingKernelGenerators}{\mathsf S_{i+1}}\)
+  \Comment{the constructor has evaluated \(q_i(G_{i,j})\)}
+  \Assert \(\operatorname{ord}(G_{i+1,j})=2^{r-1}\)
+  \State \(\mathcal Q\gets\mathcal Q\mathbin{\|}[q_i]\)
+\EndFor
+\State \Return \((\mathsf S_a,\mathcal Q)\)
+\end{algorithmic}
+\end{algorithm}
+
+\Call{LocalQuotient}{}の全分岐は\Cref{alg:local-dispatch}で与える。
+最大等方性と\Cref{eq:algorithm-chain-invariant}は各反復後も保存される。
+\Cref{lem:complete-local-quotient}は任意の有効な局所入力に適用できるため、最後に
+\(H_a=0\)となり、合成写像の核は\(H_0\)である。
+\(\Call{EvaluateChain}{\mathcal Q,T}\)は\(T_0=T\)、
+\(T_{i+1}=\Call{EvaluateStep}{q_i,T_i}\)を順に計算して\(T_a\)を返す。
+
+\paragraph{例外点を含む評価。}
+構成パラメータに依存する退化は\Cref{alg:local-dispatch}のlevel~4 theta構成へ送る。
+明示公式の点評価で指定した算術例外が生じた場合は\Cref{alg:translation-evaluation}を用いる。
+
+\begin{algorithm}[H]
+\caption{ランダム平行移動による例外点での局所写像評価}
+\label{alg:translation-evaluation}
+\begin{algorithmic}[1]
+\Require State \(A\), local isogeny \(q:A\to B\), and point \(P\in A(k)\)
+\Ensure \(q(P)\in B(k)\)
+\State Attempt \(q_{\mathrm{dir}}(P)\); return it unless a retry exception is raised
+\Loop
+  \State \(S\gets\Call{UniformStatePoint}{A}\)
+  \If{both direct evaluations terminate without a retry exception}
+    \State \Return \(q_{\mathrm{dir}}(P+S)-q_{\mathrm{dir}}(S)\)
+  \EndIf
+\EndLoop
+\end{algorithmic}
+\end{algorithm}
+
+\Call{UniformStatePoint}{}は、Jacobian表現では\Cref{alg:uniform-torsion}の
+\(R\)生成部分を使う。楕円直積表現では各楕円因子について、無限遠点用の一欄と
+各\(x\in k\)に対する二つの平方根欄から一欄を一様に選び、有効な欄だけを受理する。
+従って各楕円点、ひいては独立に選んだ点対は厳密に一様である。
+
+\paragraph{一様な捩れ標本。}
+次数0のモニック多項式は\(u=1\)のみとする。\(u\)の候補総数は
+\(S_k=1+Q+Q^2\)、\(Q=p^2\)である。解集合には、固定した有限体基底に関する
+辞書式順序を用いる。
+
+\begin{algorithm}[H]
+\caption{Jacobianの一様\(N\)-捩れ標本}
+\label{alg:uniform-torsion}
+\begin{algorithmic}[1]
+\Require Quintic model \(C:y^2=h(x)\), \(N=2^a\), and odd cofactor
+         \(f=(p+1)/N\)
+\Ensure A uniformly distributed point \(T\in J(C)[N]\)
+\Loop
+  \State Sample \(u\) uniformly from all monic polynomials of degree \(0,1,2\)
+  \State Enumerate \(V\gets\{v:\deg v<\deg u,\ v^2\equiv h\pmod u\}\)
+         in a fixed order
+  \State \(j\sample\{1,2,3,4\}\)
+  \If{\(j\le\#V\)}
+    \State \(R\gets(u,V_j)\)
+    \State \Return \([f]R\)
+  \EndIf
+\EndLoop
+\end{algorithmic}
+\end{algorithm}
+
+各有効な被約Mumford対は棄却前に確率\(1/(4S_k)\)で選ばれる。
+したがって受理後の\(R\)は\(J(k)\)上一様であり、全射\([f]:J(k)\to J[N]\)は
+一様性を保存する。
+
+\paragraph{捩れ座標と行列候補。}
+位数\(2^a\)の元\(g\)と\(h=g^z\)に対する
+\Call{DLogTwoPower}{g,h,a}は、\(z_0=0\)から始め、第\(j\)段で
+\[
+ b_j=
+ \begin{cases}
+  0,&(hg^{-z_j})^{2^{a-1-j}}=1,\\
+  1,&(hg^{-z_j})^{2^{a-1-j}}=g^{2^{a-1}},
+ \end{cases}
+ \qquad z_{j+1}=z_j+b_j2^j
+\]
+とする。これにより\(a\)ビットを順に回復する。Weilペアリングに関するシンプレクティック基底
+\((P,Q)\)で\(e_N(P,Q)=\zeta\)なら
+\begin{equation}
+ \operatorname{Coord}_{P,Q}(T)=
+ \bigl(\log_\zeta e_N(T,Q),\ \log_\zeta e_N(P,T)\bigr)
+ \label{eq:pairing-coordinate-recovery}
+\end{equation}
+である。
+
+\begin{algorithm}[H]
+\caption{随伴像の標本からの秘密行列候補の回復}
+\label{alg:matrix-candidates}
+\begin{algorithmic}[1]
+\Require Codomain PPAS \(B\) known to be polarized-isomorphic to the public product,
+         generating samples \(\mathcal T\subset B[N]\), public product \(A=E_1\times E_2\),
+         and torsion bases on both factors
+\Ensure Matrix candidates \(\List\) satisfying the valid-secret conditions
+\State \(\List\gets\varnothing\)
+\State \(\mathcal I\gets\Call{PolarizedIsomorphisms}{B,A}\)
+\Comment{at most \(32\)}
+\ForAll{\(\iota\in\mathcal I\)}
+  \ForAll{\(S_\ell\in\mathcal T\)}
+    \State \(((x_{1\ell},x_{2\ell}),(y_{1\ell},y_{2\ell}))
+      \gets\operatorname{Coord}(\iota(S_\ell))\) by \eqref{eq:pairing-coordinate-recovery}
+  \EndFor
+  \State Form \(X=(x_{r\ell})\) and \(Y=(y_{r\ell})\) from two independent columns
+  \If{\(\det X\) is a unit in \(\Z/2^a\Z\)}
+    \State \(M\gets YX^{-1}\pmod{2^a}\)
+    \If{\(\det M=-1\), \(I-M\) is invertible, and
+        \(\iota(S_\ell)\in\Graph(M)\) for every \(S_\ell\)}
+      \State \(\List\gets\List\cup\{M\}\)
+    \EndIf
+  \EndIf
+\EndFor
+\State \Return \(\List\)
+\end{algorithmic}
+\end{algorithm}
+
+\Call{PolarizedIsomorphisms}{}は、終域が楕円直積表示なら二通りの因子対応と各因子の
+偏極保存自己同型を列挙する。theta表示なら、終域と公開積のlevel~4埋込みの間の
+偏極付き同型スキームを解く。後者は固定次数の零次元代数系である。いずれの場合も
+同型集合は\(\Aut(E\times E,\lambda_{\mathrm{prod}})\)のtorsorであり、列挙数は
+高々\(2\cdot4^2=32\)である。
+
+\paragraph{候補の再生成。}
+候補公開鍵と入力公開鍵の比較は、係数列や実装固有の文字列表現を直接比較せず、基礎体上の
+曲線同型と二公開点の像を比較する。
+
+\begin{algorithm}[H]
+\caption{公開鍵再生成による候補選別}
+\label{alg:regenerate-select}
+\begin{algorithmic}[1]
+\Require Public parameters \(\mathsf{par}\), input \(\PK=(C,D_P,D_Q)\),
+         and candidate set \(\List\)
+\Ensure Candidates \(\mathcal L_{\mathrm{eq}}\) reproducing the input public key up to isomorphism
+\State \(\mathcal L_{\mathrm{eq}}\gets\varnothing\)
+\ForAll{\(M\in\List\)}
+  \State \(K_M\gets\{(x_1P_1+x_2Q_1,
+          y_1P_2+y_2Q_2):y=Mx,\ x\in(\Z/N\Z)^2\}\)
+  \State \((C_M,\phi_M)\gets\Call{ForwardQuotient}{E_1\times E_2,K_M}\)
+  \State \(D_{P,M}\gets\phi_M(P_1,P_2)\),
+         \(D_{Q,M}\gets\phi_M(Q_1,Q_2)\)
+  \State \(\mathcal U\gets\Call{CurveIsomorphisms}{C_M,C}\)
+  \If{some \(u\in\mathcal U\) satisfies
+      \(u_*(D_{P,M})=D_P\) and \(u_*(D_{Q,M})=D_Q\)}
+    \State \(\mathcal L_{\mathrm{eq}}\gets\mathcal L_{\mathrm{eq}}\cup\{M\}\)
+  \EndIf
+\EndFor
+\State \Return \(\mathcal L_{\mathrm{eq}}\)
+\end{algorithmic}
+\end{algorithm}
+
+\Call{ForwardQuotient}{}は\Cref{alg:complete-chain}を楕円直積入力へ適用し、公開鍵生成と
+同じ正方向の局所核鎖を計算する。\Call{CurveIsomorphisms}{}は六分岐点の像を定める
+Möbius変換を高々\(6!\)通り検査し、曲線同型へ持ち上げる。従って比較は因子順序、
+曲線モデル、および表示規則に依存しない。通信バイト列も比較する場合は、さらに
+\Cref{sec:encoding}の正規符号化を適用する。
+
+\begin{proposition}[アルゴリズムの正当性]
+\(p>3\)、\(a\ge3\)とし、公開鍵がHGIDH鍵生成アルゴリズムに従って生成され、
+V1--V3を通過するとする。理論上の
+\Cref{alg:key-recovery}は確率1で停止し、その出力リストは真の秘密行列を含む。
+再生成一致候補が一つなら、その候補は真の秘密行列である。現在の実装はlevel~4の
+theta座標フォールバックを備えるが、分解型theta終域から楕円直積状態への変換は未接続である。
+この分岐または試行上限に達した場合は、未検査値ではなく明示的な失敗を返す。
+\end{proposition}
+
+\begin{proof}
+公開随伴核は\Cref{lem:public-dual-kernel}により\(\ker\phi^\dagger\)と一致する。
+\Cref{alg:complete-chain}の不変条件と\Cref{thm:complete-dual-chain}から、得られる合成は
+随伴同種写像と終域同型を除いて一致する。\Cref{alg:uniform-torsion}の出力は
+\(J[N]\)上一様であり、その像は\Cref{lem:original-kernel-image}により秘密核上一様で
+ある。標本の2進還元が階数2になる確率は各反復で正なので、標本ループは確率1で停止する。
+真の偏極付き終域同型は\Cref{alg:matrix-candidates}の列挙に含まれ、その候補では
+\Cref{lem:matrix-recovery}により\(M=YX^{-1}\)を得る。鍵生成条件を満たす真の秘密行列は
+すべてのフィルタを通過する。一意な再生成一致候補が存在するときの結論は
+\Cref{cor:unique-recovery}による。
+\end{proof}
+
+\subsection{公開されていない二像からの直接公式}
+
+秘密核を\(K_M=\{(x,Mx):x\in R^2\}\)とする。商では
+\[
+ (x,y)\equiv(0,y-Mx)\pmod{K_M}.
+\]
+公開対角像を係数写像\(D:R^2\to J[N]\)とみなすと
+\[
+  \phi(x,y)=D(I-M)^{-1}(y-Mx).
+\]
+特に
+\[
+ U=\phi(0,P_2),\qquad V=\phi(0,Q_2)
+\]
+を公開基底\((D_P,D_Q)\)で表した係数行列を\(B\)とすれば
+\[
+  B=(I-M)^{-1},
+  \qquad
+  \boxed{M=I-B^{-1}}.
+\]
+従って、秘密核全体を保持しなくても、この二像を導出できれば鍵回復できる。
+\Cref{alg:key-recovery}は、任意の秘密核標本を扱える\(\phi^\dagger(J[N])\)経路を用いる。

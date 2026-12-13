@@ -1,0 +1,124 @@
+\section{HGIDHの公開鍵構造と攻撃モデル}
+\label{sec:hgidh-model}
+
+HGIDHは\(p=2^af-1\)を素数とし、\(N=2^a\)とする。提案された指数は
+\[
+  a\in\{430,600,740\}
+\]
+である\cite{IdrisHedabou26}。基礎体は\(k=\F_{p^2}\)であり、初期楕円曲線は
+\[
+  E_1:E:y^2=x^3+x,
+  \qquad
+  E_2:E:y^2=x^3+x
+\]
+である。実装では同じ抽象曲線を異なる同型モデルで表してもよい。
+\(A=E_1\times E_2\)に積偏極を入れ、公開されたWeilペアリングに関する
+シンプレクティック基底を
+\[
+ (P_1,Q_1)\subset E_1[N],
+ \qquad
+ (P_2,Q_2)\subset E_2[N]
+\]
+とする。
+
+本稿が攻撃対象とするのは、これらの公開パラメータについて高位数のgluing同種写像を
+正しく構成・評価できると仮定したHGIDHの代数モデルである。提案論文の鍵共有記述では、
+二つの公開像から一般の入力点像を評価する手続きが指定されておらず、正当性節の商に現れる
+部分群の像を共有値として読むと恒等元になる\cite[Secs.~3.4, 3.7]{IdrisHedabou26}。実際、
+\(V_A=J(C_B)/\phi_B(R_A)\)への商写像を\(\rho_A\)とすれば
+\(\rho_A(\phi_B(R_A))=0\)である。この仕様上の問題と、公開成果物における
+実装上の問題は\Cref{sec:author-artifact}で別に扱う。以下では、秘密核を持つ商写像
+\(\phi\)と公開像\eqref{eq:model-public-key}が正しく計算された場合にも鍵回復が成立することを示す。
+
+秘密鍵は
+\[
+ M=
+ \begin{pmatrix}
+   m_{11}&m_{12}\\
+   m_{21}&m_{22}
+ \end{pmatrix}
+ \in\operatorname{GL}_2(R),
+ \qquad R=\Z/N\Z,
+\]
+であり、反等長条件は
+\begin{equation}
+  \det M\equiv-1\pmod N
+  \label{eq:secret-det}
+\end{equation}
+である。対応する最大等方部分群は
+\begin{equation}
+  K_M
+  =\left\langle
+    (P_1,m_{11}P_2+m_{21}Q_2),
+    (Q_1,m_{12}P_2+m_{22}Q_2)
+  \right\rangle.
+  \label{eq:model-secret-kernel}
+\end{equation}
+商写像を
+\[
+  \phi:A\longrightarrow J=\Jac(C),
+  \qquad \ker\phi=K_M
+\]
+とする。本稿では、商に誘導される主偏極が既約であり、かつ
+\(I-M\in\operatorname{GL}_2(R)\)を満たす秘密行列を鍵生成アルゴリズムが出力する場合を
+対象とする。前者により、終域\(J\)は種数2曲線のJacobianとして表される。
+
+この秘密核から得られる提案論文の公開鍵は
+\begin{equation}
+  \PK=(C,D_P,D_Q),
+  \qquad
+  D_P=\phi(P_1,P_2),
+  \qquad
+  D_Q=\phi(Q_1,Q_2)
+  \label{eq:model-public-key}
+\end{equation}
+である。曲線は通常\(y^2=h(x)\)で、点はMumford表現で与えられる。
+公開鍵検証は少なくとも次を要求する\cite[Sec.~3.6]{IdrisHedabou26}。
+
+\begin{enumerate}[label=V\arabic*.,leftmargin=3.3em]
+  \item \(h\)が標数\(p>3\)上の滑らかな種数2曲線を定める。
+  \item \(D_P,D_Q\)が\(J[N]\)の位数\(N\)の点である。
+  \item \(\langle D_P,D_Q\rangle\simeq R^2\)である。
+\end{enumerate}
+
+V2--V3により、\Cref{sec:dual-kernel-attack}で用いる随伴核の位数が確定する。
+
+公開鍵の独立性は、対角部分群の像に対する\(I-M\)の可逆性とも一致する。
+実際、\(\phi(x,x)=0\)なら\((x,x)\in\Graph(M)\)であり、
+\((I-M)x=0\)である。したがって、上で明記した鍵生成条件により
+\begin{equation}
+  I-M\in\operatorname{GL}_2(R).
+  \label{eq:I-minus-M}
+\end{equation}
+
+攻撃者には公開パラメータ
+\[
+ (p,N,E_1,E_2,P_1,Q_1,P_2,Q_2)
+\]
+と、検証済み公開鍵\(\PK=(C,D_P,D_Q)\)が与えられるものとする。秘密行列\(M\)、秘密核
+\(K_M\)、秘密写像\(\phi\)は入力されない。
+
+以下の二つは、本稿における鍵回復の出力条件を定める用語である。
+
+\begin{definition}[リスト鍵回復]
+攻撃者が有限集合\(\List(\PK)\subset M_2(R)\)を出力し、真の秘密行列が
+\(\List(\PK)\)に含まれるとき、リスト鍵回復に成功したという。
+\end{definition}
+
+\begin{definition}[一意鍵回復]
+リスト中の候補を公開鍵生成へ戻し、正規形へ移した曲線と二公開点が元の
+公開鍵と一致する候補が一つだけであるとき、その候補を出力する手続きを一意鍵
+回復という。
+\end{definition}
+
+主定理の出力は秘密行列のリストである。公開鍵生成写像が候補集合上で単射の場合に
+限り、再生成比較によって一意鍵回復が得られる。
+
+計算量はビット演算で測る。有限体\(\F_{p^2}\)の元、曲線係数、点座標は
+\(O(\log p)\)ビットで表される。同種写像は一つの展開済み有理式ではなく、
+固定次数の局所写像列として出力する。有限体因数分解、平方根抽出、一様
+標本化に乱択を用いる。理論上のアルゴリズムは、返す因子・平方根・同種写像・点像が
+所定の代数的事後条件を満たす場合だけ受理するため、無制限再試行版は
+Las Vegas アルゴリズムである。
+実装による事後条件の検査範囲は\Cref{sec:implementation}に明記する。実装版はランダム平行移動を
+256回で打ち切り、正しい値を得られなければ明示的な失敗を返す。

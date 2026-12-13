@@ -1,0 +1,231 @@
+\section{既知随伴核からの同種写像鎖}
+\label{sec:complete-dual}
+
+\Cref{lem:dual-quotient}をアルゴリズムにするため、公開随伴核
+\(H\simeq(\Z/2^a\Z)^2\)を\(a\)個の最大等方\(2\)-捩れ核へ分解する。
+Jacobian座標と楕円直積座標による四構成は高速であるが、個々の公式には退化入力がある。
+本節では、それらを明示公式による分岐とし、任意の有効入力を扱うlevel~4の
+theta座標フォールバックを併用する。これにより中間曲面の型に依存しない鎖が得られる。
+
+\subsection{スカラーFrobeniusとtheta表現}
+
+\(\mathcal S_p\)を\Cref{eq:scalar-frobenius-class}で定める。\(k\)上の局所商
+\(q:A\to B\)について\(q\pi_A=\pi_Bq\)であるから、\(\pi_A=[-p]\)と\(q\)の
+全射性より
+\begin{equation}
+  \pi_B=[-p].
+  \label{eq:frobenius-preserved}
+\end{equation}
+したがって、すべての中間曲面について
+\begin{equation}
+ A_i(k)=A_i[p+1],\qquad A_i[2^a]\subset A_i(k)
+ \label{eq:chain-rational-torsion}
+\end{equation}
+が成立する。とくに\(a\ge3\)なら\(A_i[8]\)は\(k\)-有理である。
+
+level~4 theta構造はPPASを\(\mathbf P^{15}\)へ埋め込むため、level~2のKummer座標と異なり
+点の符号を失わない\cite[Theorem~2]{DequayLubicz26}。固定された次元とlevelにおける
+対称theta構造と必要なアフィンリフトは、
+次数が絶対定数\(D_\theta\)以下の有限スキームで記述される。そこで
+\begin{equation}
+ e_\theta=\operatorname{lcm}(1,\ldots,D_\theta),\qquad
+ K=\F_{p^{2e_\theta}}
+ \label{eq:uniform-theta-field}
+\end{equation}
+と置く。次数\(d\le D_\theta\)の任意の閉点の剰余体\(\F_{p^{2d}}\)は\(K\)に含まれる。
+従って、すべての中間PPASについて同じ\(K\)上でtheta構造を選び直せる。拡大次数は
+\(p\)や鎖長に依存しない。
+
+\begin{lemma}[固定レベルtheta座標への変換と終域同型の列挙]
+\label{lem:effective-theta-interfaces}
+\(g=2\)とする。Jacobianの五次超楕円Mumfordモデル、または二本のWeierstrass方程式で
+表した楕円直積と、そのPPAS上に選んだlevel~4 theta構造が与えられたとき、
+これらの座標で与えられた有限個の点をtheta座標へ移す写像を
+期待\(\poly(\log p)\)ビット時間で構成・評価できる。
+また、level~4 theta状態\(B\)が公開積\(E\times E\)と偏極付き同型であるとき、
+\(B\to E\times E\)の偏極付き同型をすべて同じ計算量で列挙できる。
+\end{lemma}
+
+\begin{proof}
+JacobianではAbel--Jacobi写像\(C^2\to J(C)\)に沿って\(4\Theta\)を引き戻し、
+Riemann--Rochで切断を計算する。二点の座標をMumford関係で消去すれば、切断は
+\((u_0,u_1,v_0,v_1)\)の固定次数式として得られる。楕円直積では二因子の次数4切断の
+テンソル積を取る。いずれも16次元の空間であり、演算する多項式の変数数と次数は固定される。
+選んだtheta構造が与える切断基底と入力代数モデル上の\(4\Theta\)基底との対応は、
+射影変換の係数、theta群作用、および射影スケールを未知数とする、変数数と次数が固定された
+代数方程式として入力係数から構成する。方程式には原点、Riemann関係、偏極、および
+theta構造が定めるtheta群作用の一致を課す。二つの埋込みは同じ標識付きアーベル多様体
+（marked abelian variety）\((A,\mathscr L,\Theta_{\mathscr L})\)を表すので解は存在する。
+theta構造を保つ自己同型群が有限なので、解集合は零次元である。
+各候補は、原点と入力点の所属関係、
+倍算、およびtheta群生成元の作用を入力代数モデルと比較して検査する。従ってlevel~2の
+Kummer座標から点の符号を持ち上げる必要はない。theta零点から商と点像の有理式を構成する
+一般手順、および既にtheta座標で与えられた点のペアリング計算にはLubicz--Robertを用いる
+\cite{LubiczRobert12}。
+
+終域同型については、二つのlevel~4埋込みの座標を結ぶ未知の
+\(T\in\operatorname{PGL}_{16}\)を置き、補助変数\(z\)と式\(z\det T-1=0\)で可逆性を課す。
+theta埋込みを定義するRiemann関係の生成元を
+\(T\)で引き戻し、他方の固定Gröbner基底で剰余を取って全係数を零とする。さらに原点と
+theta群作用の整合条件を加える。これらの式は入力係数から有限体演算で構成でき、解は
+偏極付き同型と一致する。偏極付き同型スキームは零次元であり、変数数と次数はlevelと次元
+だけで決まる。従って三角化と有限体因数分解により全解を期待\(\poly(\log p)\)ビット時間で
+列挙できる。
+\end{proof}
+
+\begin{lemma}[theta零点と8捩れ基底を備えた状態の構成]
+\label{lem:theta-preprocessing}
+\(a\ge3\)とする。\((A,\lambda)\in\mathcal S_p\)が種数2 Jacobian、楕円直積、または
+level~4 theta状態として与えられ、有限個の入力点が対応する座標で与えられているとする。
+定数次拡大\(K/k\)上で、対称level~4 theta零点、各入力点のtheta座標、および
+\(A[8]\)の基底を備えたtheta状態を期待
+\(\poly(\log p)\)ビット時間で計算できる。出力は定数個の\(K\)-元で表される。
+\end{lemma}
+
+\begin{proof}
+Jacobianでは有理Weierstrass点とThomae公式により、楕円直積では二因子のtheta零点の
+テンソル積によりlevel~2零点を得る。符号と根の有限個の選択はRiemann関係と入力モデルの
+不変量で検査する。ここで直ちにlevel変更を適用するのではなく、まず
+Dequay--LubiczのRemark~32を\(m=2,d=2,n=4\)として用いる。level~2のRiemann関係と
+倍算関係から零次元代数系を構成して\(A[4]\)を求め、その基底
+\(\mathcal B_4\)を選ぶ\cite[Remark~32]{DequayLubicz26}。
+
+次にCorollary~12を\(x=0\)だけに適用する。すなわちlevel~2零点と\(\mathcal B_4\)から、
+\(m=d=2,n=4\)としてlevel~4零点を得る。この場合に必要な非零係数の存在は
+Theorem~7(3)で保証される\cite[Theorem~7(3),Corollary~12]{DequayLubicz26}。
+level~4 theta構造が確定した後、入力点のlevel~4座標を元のMumford座標または積座標から
+\Cref{lem:effective-theta-interfaces}によって直接計算する。この順序により、level~2
+Kummer座標が区別しない\(P\)と\(-P\)を持ち上げる操作は生じない。
+最後にRemark~32を\(m=4,d=2,n=8\)としてもう一度適用し、得られたlevel~4零点から
+\(A[8]\)を計算して基底\(\mathcal B_8\)を選ぶ。
+
+入力がすでにlevel~4 theta状態なら、保持されている\(\mathcal B_8\)を位数と独立性で検査し、
+省略されているか検査に失敗した場合だけRemark~32の\(m=4,d=2,n=8\)手順で再計算する。
+従ってtheta状態も本補題の入力クラスに含まれる。
+
+各Riemann・倍算系は変数数と次数が固定された零次元連立方程式である。
+\(A[4],A[8]\subset A(k)\)なので基礎多様体上の捩れ点は\(k\)-有理であり、三角化、有限体
+因数分解、および固定サイズの捩れ群上の線形代数は期待\(\poly(\log p)\)ビット時間である。
+また\(8\mid p+1\)なら\(16\mid p^2-1\)なので、必要な位数16以下の1の根は\(k\)に含まれる。
+式\eqref{eq:uniform-theta-field}の\(K\)を最初に一度だけ取り、各商の後にtheta構造と
+\(\mathcal B_8\)を\(K\)上で正規化し直すため、拡大次数は鎖に沿って増加しない。
+\end{proof}
+
+\subsection{任意の有効入力を扱う一段の
+\texorpdfstring{\((2,2)\)}{(2,2)}-商}
+
+Dequay--Lubiczの同種写像アルゴリズムは、level~\(m\)の標識付きアーベル多様体、
+\(n=md\)捩れの基底、および任意の最大等方\(d\)-核から、商のlevel~\(m\) theta零点と
+点像を計算する。\(d\)が奇数または\(m\)と互いに素であるという制限はなく、\(m\ge3\)で
+\(d\)を\(1\)の平方和として表した場合、アルゴリズム中の非零係数が必ず存在する
+\cite[Theorem~8,Corollary~13]{DequayLubicz26}。
+
+本稿では
+\begin{equation}
+  g=2,\qquad m=4,\qquad d=2=1^2+1^2,\qquad n=8
+  \label{eq:theta-fallback-parameters}
+\end{equation}
+とする。したがって、必要な\(A[8]\)の基底は\Cref{eq:chain-rational-torsion}で有理であり、
+非零係数は有限個の候補を調べれば必ず見つかる。同アルゴリズムの費用
+\(O(N_\beta n^{2g}\log d)\)において、\(n=8\)、\(g=2\)、候補数\(N_\beta\)はすべて
+絶対定数である。
+
+\begin{lemma}[任意の有効入力を扱う一段の\((2,2)\)-商]
+\label{lem:complete-local-quotient}
+\(p>3\)、\(a\ge3\)とする。任意の\((A,\lambda_A)\in\mathcal S_p\)と、生成元で
+与えられた\(k\)-有理な最大等方部分群\(L\subset A[2]\)に対し、
+\[
+ (B,\lambda_B,q),\qquad q:A\longrightarrow B=A/L
+\]
+を構成し、任意の有限個の入力点で\(q\)を評価する期待多項式時間アルゴリズムが存在する。
+返り値は
+\begin{equation}
+ \ker q=L,\qquad q^*\lambda_B=2\lambda_A,\qquad
+ q^\dagger q=[2]_A,\qquad (B,\lambda_B)\in\mathcal S_p
+ \label{eq:complete-local-postconditions}
+\end{equation}
+を満たす。固定個数の点に対する期待実行時間は\(\poly(\log p)\)であり、出力は
+定数個の有限体元で表される。
+\end{lemma}
+
+\begin{proof}
+まずJacobian間、Jacobianから楕円直積、楕円直積からJacobian、および楕円直積間の
+明示公式による分岐を試す。これらの構成と事後検査は\Cref{subsec:local-details}に与える。構成式が
+退化する場合、または事後条件を検査できない場合は、\Cref{lem:theta-preprocessing}で
+level~4 theta表現へ移し、式\eqref{eq:theta-fallback-parameters}でDequay--Lubiczの
+同種写像アルゴリズムを適用する。Corollary~13は、theta構造と核の相対位置に追加条件を
+置かず、指定した\(L\)を核とする商のtheta零点と各入力点の像を返す。\(m=4\ge3\)なので、
+非零係数を見つけられずに停止する場合はない。得られた終域零点に
+\Cref{lem:theta-preprocessing}のtheta入力分岐を適用して終域の\(8\)-捩れ基底を再計算し、
+点像とともにtheta零点と\(A[8]\)基底を備えた状態として返す。
+従って本補題の出力は再び同じ入力クラスに属する。
+
+最大等方性により\(2\lambda_A\)は商を通じて主偏極\(\lambda_B\)へ一意に降下し、
+最初の三等式を与える。商と核が\(k\)上で定義されるため\(q\)と\(\lambda_B\)も\(k\)上で
+定義され、式\eqref{eq:frobenius-preserved}から\(B\in\mathcal S_p\)となる。theta構造だけが
+\(K\)上にある場合も、基礎PPASと商写像の降下には影響しない。局所計算量は
+\Cref{lem:theta-preprocessing}とCorollary~13から\(\poly(\log p)\)である。
+\end{proof}
+
+\input{sections/b_local_details}
+
+\subsection{例外点における評価}
+\label{subsec:translation-complete}
+
+明示公式による四構成では、写像自体が存在しても選択したアフィン式が入力点で未定義になることが
+ある。局所写像\(q\)の有理式が\(U=A\setminus Z_q\)で定義されるとする。入力\(P\)が
+例外集合にあれば、一様な\(S\in A(k)\)を選び、\(S,P+S\in U\)のとき
+\begin{equation}
+  q(P)=q(P+S)-q(S)
+  \label{eq:complete-translation}
+\end{equation}
+を返す。写像は完備多様体間の射であり、未定義なのは座標表示だけなので、この等式は正しい。
+明示公式による分岐で構成式が退化した場合には平行移動を繰り返さず、theta座標フォールバックへ
+移る。したがって、有効な一段の入力に対して構成上の失敗は生じない。
+
+\subsection{高位数核への反復}
+
+\begin{theorem}[任意の最大等方\(2^a\)-捩れ核に対する同種写像鎖]
+\label{thm:complete-dual-chain}
+\(p>3\)、\(a\ge3\)とする。\((A_0,\lambda_0)\in\mathcal S_p\)と最大等方部分群
+\[
+  H=\langle D_1,D_2\rangle\simeq(\Z/2^a\Z)^2
+\]
+が与えられたとき、期待\(\poly(a,\log p)\)ビット時間で
+\[
+ A_0\xrightarrow{q_0}A_1\xrightarrow{q_1}\cdots
+ \xrightarrow{q_{a-1}}A_a
+\]
+を構成・評価できる。合成\(\psi=q_{a-1}\circ\cdots\circ q_0\)は
+\begin{equation}
+ \ker\psi=H,\qquad \psi^\dagger\psi=[2^a]_{A_0}
+ \label{eq:complete-chain-result}
+\end{equation}
+を満たす。
+\end{theorem}
+
+\begin{proof}
+\(\psi_i=q_{i-1}\cdots q_0\)、\(H_i=\psi_i(H)\)とする。残余指数を\(r=a-i\)と置き、
+\[
+  L_i=H_i[2]=[2^{r-1}]H_i
+\]
+を局所核とする。これは最大等方な\((\Z/2\Z)^2\)であるから、
+\Cref{lem:complete-local-quotient}を無条件に適用できる。同補題は終域のlevel~4零点、
+\(8\)-捩れ基底、および未処理部分の核の像を返すため、theta分岐に入った後も次段の入力条件が保存される。
+準同型定理より
+\[
+ H_{i+1}=q_i(H_i)\simeq H_i/L_i\simeq(\Z/2^{r-1}\Z)^2.
+\]
+降下偏極とのWeilペアリングの整合性により最大等方性も保存される。合成は\(H\)を消し、
+次数は\(4^a=\#H\)なので核は厳密に\(H\)である。各段で\(q_i^\dagger q_i=[2]\)であるから
+\(\psi^\dagger\psi=[2^a]\)を得る。各状態はlevel~4 theta零点で定数サイズに保たれ、
+段数は\(a\)である。各段の\(2\)-捩れ核を計算する倍算を含む計算量は
+\Cref{sec:complexity-sampling}で評価する。
+\end{proof}
+
+この定理の出力は\(a\)個の固定サイズ局所写像であり、次数\(2^{2a}\)の一つの有理式へ
+展開しない。終域が既知の\(A=E\times E\)と偏極付き同型であるとき、
+\Cref{lem:effective-theta-interfaces}によりその同型をすべて効率的に列挙できる。
+\Cref{lem:hom-rationality}により基礎となる同型は\(k\)上で定義され、その集合は
+\(\Aut(E\times E,\lambda_{\mathrm{prod}})\)のtorsorである。\Cref{eq:aut32}より候補数は
+高々32である。

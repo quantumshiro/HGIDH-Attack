@@ -4,3 +4,7 @@
 [submodule "vendor/two-isogenies"]
 	path = vendor/two-isogenies
 	url = https://github.com/ThetaIsogenies/two-isogenies.git
+[submodule "vendor/avisogenies-sage"]
+	path = vendor/avisogenies-sage
+	url = https://gitlab.inria.fr/roberdam/avisogenies.git
+	branch = sage

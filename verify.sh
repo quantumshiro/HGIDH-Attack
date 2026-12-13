@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")"
+sh prepare_avisogenies.sh
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 
@@ -67,6 +68,10 @@ env DOT_SAGE="$out/sage-cache" sage product_local_quotient.sage > "$out/product-
 rg -q '^PRODUCT_LOCAL_QUOTIENT_OK$' "$out/product-quotient.txt"
 env DOT_SAGE="$out/sage-cache" sage mixed_ppas_chain.sage > "$out/mixed-chain.txt"
 rg -q '^MIXED_PPAS_CHAIN_OK$' "$out/mixed-chain.txt"
+env DOT_SAGE="$out/sage-cache" \
+    PYTHONPATH=vendor/avisogenies-sage \
+    sage theta_level4_fallback.sage > "$out/theta-level4-fallback.txt"
+rg -q '^LEVEL4_THETA_FALLBACK_OK$' "$out/theta-level4-fallback.txt"
 env DOT_SAGE="$out/sage-cache" sage search_intermediate_product_kernel.sage \
     > "$out/single-power-kernel.txt"
 rg -q '^SINGLE_POWER_KERNEL_INTERMEDIATE_PRODUCT_OK$' \

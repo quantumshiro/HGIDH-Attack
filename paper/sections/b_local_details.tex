@@ -1,0 +1,277 @@
+\subsection{四種類の局所商の構成と評価}
+\label{subsec:local-details}
+
+ここでは\Call{LocalQuotient}{}の明示公式による分岐とtheta座標フォールバックを定める。
+各構成が表す同種写像は
+\[
+ \ker q=L,
+ \qquad q^\dagger q=[2],
+ \qquad \pi_B=[-p]
+\]
+を満たす。数学上は各構成から随伴同種写像も得られるが、現在の明示公式による分岐の実装が保持する記録は
+\begin{equation}
+  (\mathsf S,\mathsf S',q_{\mathrm{raw}},\ell)
+  \label{eq:implemented-transition-record}
+\end{equation}
+である。ここで\(\ell\)は遷移種別である。随伴同種写像の評価器、点依存分母の一覧、および独立した
+降下証明書は記録に含めない。構成器内部の検査に合格した基礎体上のモデルと直接評価器だけを
+返し、評価時のチャート例外は限定した例外型の捕捉によりランダム平行移動へ送る。
+
+分岐は次の排他的な場合分けで定まる。Jacobian状態では、局所核が定める二次分割
+\(h=G_1G_2G_3\)からRichelot行列式\(\Delta\)を計算する。\(\Delta\ne0\)なら
+Richelot対応によりJacobianへ移り、\(\Delta=0\)なら非超楕円対合の二つの商を用いて
+楕円直積へ移る。楕円直積\(E_1\times E_2\)では
+\[
+ L_1=L\cap(E_1[2]\times0),
+ \qquad
+ L_2=L\cap(0\times E_2[2])
+\]
+を調べる。両方が位数2なら直積型であり、二本のVélu写像を用いる。両方が自明なら
+\(L=\Graph(\alpha)\)である。\(\alpha\)が楕円曲線同型から誘導される場合は楕円直積へ、
+そうでない場合はHLP gluingによってJacobianへ移る。したがって局所商は
+\begin{equation}
+\mathsf{LocalQuotient}_{\mathrm{exp}}(\mathsf S,L)=
+ \begin{cases}
+  \mathsf{Richelot}(\mathsf S,L),
+    & \mathsf S=J(C),\ \Delta\ne0,\\
+  \mathsf{Split}(\mathsf S,L),
+    & \mathsf S=J(C),\ \Delta=0,\\
+  \mathsf{EProd}(\mathsf S,L),
+    & \mathsf S=E_1\times E_2,\ L=L_1\times L_2
+      \text{ または }\exists v:E_1\simeq E_2,\
+      \alpha=v|_{E_1[2]},\\
+  \mathsf{HLP}(\mathsf S,L),
+    & \mathsf S=E_1\times E_2,\ L=\Graph(\alpha),\
+      \nexists v:E_1\simeq E_2,\
+      \alpha=v|_{E_1[2]}.
+ \end{cases}
+ \label{eq:local-quotient-dispatch}
+\end{equation}
+構成の正当性はRichelot、HLP、Vélu、および分裂商の定理から得る。これらの構成が
+退化するか事後検査に失敗した場合は、式\eqref{eq:theta-fallback-parameters}のtheta商へ移る。
+現在の明示公式による分岐の実装は、遷移の種類に応じて
+核消去、終域モデルの滑らかさ、基礎体への降下、または標本点上の随伴同種写像との合成を検査するが、
+これらすべてを共通インターフェースの証明書として返すわけではない。
+各構成器は終域モデルだけでなく、状態に含まれる未処理部分の核の生成元の像も返すものとする。
+
+\begin{algorithm}[H]
+\caption{theta零点と\(A[8]\)基底を備えた状態の構成}
+\label{alg:complete-theta-state}
+\begin{algorithmic}[1]
+\Require A Jacobian, product, or level~4 theta state \(\mathsf S\), and points
+         \(\mathcal P\) carried by the state
+\Ensure \((\Theta_4,\mathcal B_8,\mathcal P_4)\)
+\If{\(\mathsf S\) already contains a level~4 theta null point}
+  \State \(\Theta_4\gets\mathsf S.\Theta_4\),
+         \(\mathcal P_4\gets\mathsf S.\mathcal P_4\)
+  \If{the stored \(\mathcal B_8\) passes the order and independence checks}
+    \State \Return \((\Theta_4,\mathcal B_8,\mathcal P_4)\)
+  \EndIf
+  \State \(\mathcal B_8\gets
+         \Call{ThetaTorsionBasis}{\Theta_4;m=4,d=2,n=8}\)
+  \State \Return \((\Theta_4,\mathcal B_8,\mathcal P_4)\)
+\EndIf
+\State \(\Theta_2\gets\Call{LevelTwoNull}{\mathsf S}\)
+\State \(\mathcal B_4\gets
+       \Call{ThetaTorsionBasis}{\Theta_2;m=2,d=2,n=4}\)
+\State \(\Theta_4\gets
+       \Call{ChangeLevelNull}{\Theta_2,\mathcal B_4,x=0;m=2,d=2,n=4}\)
+\State \(\mathcal P_4\gets
+       \Call{DirectLevelFourCoordinates}{\mathsf S,\mathcal P,\Theta_4}\)
+\State \(\mathcal B_8\gets
+       \Call{ThetaTorsionBasis}{\Theta_4;m=4,d=2,n=8}\)
+\State \Return \((\Theta_4,\mathcal B_8,\mathcal P_4)\)
+\end{algorithmic}
+\end{algorithm}
+
+\Call{ThetaTorsionBasis}{}はRemark~32の零次元代数系、
+\Call{ChangeLevelNull}{}はCorollary~12を\(x=0\)に適用するアルゴリズムである。
+とくに\(\mathcal B_4\)はlevel~2からlevel~4へ移る前に計算される。
+\Call{DirectLevelFourCoordinates}{}は、確定したlevel~4 theta構造に対して
+\Cref{lem:effective-theta-interfaces}を適用し、入力点を元のMumford座標または
+楕円直積座標から直接移す。
+
+\begin{algorithm}[H]
+\caption{\(\mathcal S_p\)上の局所\((2,2)\)-商アルゴリズム}
+\label{alg:local-dispatch}
+\begin{algorithmic}[1]
+\Require Normalized state \(\mathsf S\) and maximal isotropic subgroup
+         \(L\subset\mathsf S[2]\)
+\Ensure \((\mathsf S',q,\ell)\)
+\Assert \(L\) has three distinct nonzero elements and the Weil pairing is
+        trivial on \(L\)
+\If{\(\mathsf S\) has a Jacobian or product representation}
+  \State Attempt the applicable Richelot, splitting, HLP, or Vélu constructor
+  \If{construction and all constructor-specific checks succeed}
+    \State Attach \((q(G_1),q(G_2))\) to \(\mathsf S'\) as its residual generators
+    \State \Return \((\mathsf S',q,\ell)\)
+  \EndIf
+\EndIf
+\State \((\Theta_4,\mathcal B_8,G_1,G_2)\gets
+       \Call{BuildThetaState}{\mathsf S,G_1,G_2}\)
+\Comment{\(\mathcal B_8\) is a basis of \(\mathsf S[8]\)}
+\State \((\Theta'_4,q)\gets
+       \Call{ThetaIsogeny}{\Theta_4,\mathcal B_8,L,G_1,G_2;m=4,d=2,n=8}\)
+\State \(\mathcal B'_8\gets
+       \Call{ThetaTorsionBasis}{\Theta'_4;m=4,d=2,n=8}\)
+\Comment{Remark~32}
+\State \(G'_j\gets q(G_j)\quad(j=1,2)\)
+\State \Return \((\mathsf{ThetaState}(\Theta'_4,\mathcal B'_8,G'_1,G'_2),
+       q,\mathsf{ThetaToTheta})\)
+\end{algorithmic}
+\end{algorithm}
+
+\Call{BuildThetaState}{}は\Cref{lem:theta-preprocessing,alg:complete-theta-state}、
+\Call{ThetaIsogeny}{}はDequay--LubiczのAlgorithm~7である\cite{DequayLubicz26}。
+後者はtheta構造と\(L\)の相対位置に条件を置かず、\(m=4\ge3\)では必要な非零係数が
+必ず存在する。\Call{ThetaTorsionBasis}{}は出力零点にRemark~32を適用して
+\(A'[8]\)の基底を再計算する。従って返り値は再びtheta零点と\(A'[8]\)基底を備えた状態であり、
+この最終分岐は有効な入力に対して失敗を返さない。
+
+\paragraph{JacobianからJacobian。}
+\Call{QuadraticPartition}{}は、\(J(C)[2]\)の最大等方部分群と、六分岐点を三つの
+非順序対へ分ける分割との自然な対応を使う。
+無限遠点を含む組は射影一次因子として扱うため、次数5モデルでも三つの二次形式を
+同次座標で保持できる。
+
+\begin{algorithm}[H]
+\caption{非分裂Richelot局所商}
+\label{alg:richelot-step}
+\begin{algorithmic}[1]
+\Require \(C:y^2=G_1G_2G_3\), \(\Delta\ne0\), and the corresponding kernel \(L\)
+\Ensure \(J(C')\), a Richelot isogeny \(q:J(C)\to J(C')\), and its dual \(q^\dagger\)
+\State \(H_1\gets G'_2G_3-G_2G'_3\)
+\State \(H_2\gets G'_3G_1-G_3G'_1\)
+\State \(H_3\gets G'_1G_2-G_1G'_2\)
+\State \(C'\gets\Call{SquarefreeModel}{y^2=\Delta^{-1}H_1H_2H_3}\)
+\State \(q_{\mathrm{dir}}\gets\pi'_*\pi^*\) for the Richelot correspondence
+\State \(q^\dagger_{\mathrm{dir}}\gets\pi_*\pi'^*\)
+\Assert \(C'\) is smooth and \(q\) kills the three nonzero elements of \(L\)
+\State \Return \((\mathsf{JState}(C'),q,q^\dagger)\)
+\end{algorithmic}
+\end{algorithm}
+
+対応\(\pi'_*\pi^*\)のMumford評価にはKunzweilerの一般公式を使う
+\cite{Kun24}。通常チャートの分母が零なら、対応の射影的閉包による評価または
+\Cref{alg:translation-evaluation}へ移る。\(\Delta=0\)は点ごとの例外ではなく
+商偏極の分裂なので、平行移動ではなく次の分岐へ送る。
+
+\paragraph{Jacobianから楕円曲線の直積。}
+六分岐点集合を\(W\subset\mathbf P^1(k)\)とする。順序付き三点の像から一意に定まる
+Möbius変換を復元し、残り三点を含む全\(W\)で検査する。同じ変換を重複して調べない
+ため、正規化した\(2\times2\)行列を集合で管理する。
+
+\begin{algorithm}[H]
+\caption{分裂Richelot核から二つの楕円商を構成する手続き}
+\label{alg:split-jacobian}
+\begin{algorithmic}[1]
+\Require A genus-2 curve \(C\) and a split Richelot kernel \(L\)
+\Ensure \(E'_1\times E'_2\) and \(q=(f_{1,*},f_{2,*})\)
+\State \(W\gets\Call{RationalWeierstrassPoints}{C}\)
+\State \(\Sigma\gets\varnothing\)
+\ForAll{permutations \(\rho\) of \(W\) preserving the quadratic partition
+        \Comment{at most \(6!\)}}
+  \State Recover \(m_\rho\in\operatorname{PGL}_2(k)\) from three pairs of branch points
+  \If{\(m_\rho(W)=W\), \(m_\rho^2=1\), and \(m_\rho\ne1\)}
+    \State \(\sigma\gets\Call{LiftMobius}{C,m_\rho}\)
+    \If{\(\sigma^2=1\) and \(\sigma\notin\{1,\iota\}\)}
+      \State \(\Sigma\gets\Sigma\cup\{\sigma\}\)
+    \EndIf
+  \EndIf
+\EndFor
+\ForAll{\(\sigma\in\Sigma\)}
+  \State \((E'_1,f_1)\gets\Call{FixedFieldQuotient}{C,\langle\sigma\rangle}\)
+  \State \((E'_2,f_2)\gets\Call{FixedFieldQuotient}{C,\langle\iota\sigma\rangle}\)
+  \State \(q(D)\gets(f_{1,*}D,f_{2,*}D)\) for reduced divisors \(D\)
+  \If{\(\ker q=L\) on the three nonzero elements}
+    \State \Return \((\mathsf{PState}(E'_1,E'_2),q,(f_1^*,f_2^*))\)
+  \EndIf
+\EndFor
+\State \Return failure
+\Comment{no involution is compatible with the prescribed kernel}
+\end{algorithmic}
+\end{algorithm}
+
+\Call{LiftMobius}{}は、六次モデルで
+\(m(x)=(ax+b)/(cx+d)\)を曲線自己同型
+\((x,y)\mapsto(m(x),\gamma y/(cx+d)^3)\)へ持ち上げ、係数比較で\(\gamma\)を求める。
+五次モデルは先に有理Weierstrass点を有限位置へ移す。
+\Call{FixedFieldQuotient}{}は\(k(C)^{\langle\sigma\rangle}\)の二生成元を
+\(g+\sigma(g)\)と\(g\sigma(g)\)から取り、唯一の三次Weierstrass関係へ簡約する。
+写像\(f_i\)の有理式を保持し、次数2以下の因子の各点を写して楕円群則で加える。
+台が二次拡大でのみ分解する場合は二共役像を加算して\(k\)-有理点へ戻す。
+
+\paragraph{楕円曲線の直積を入力とする場合。}
+\(A=E_1\times E_2\)とし、\(L_1=L\cap(E_1[2]\times0)\)、
+\(L_2=L\cap(0\times E_2[2])\)を計算する。両者が位数2なら
+\(L=L_1\times L_2\)である。両者が自明なら第一射影は\(L\to E_1[2]\)の同型であり、
+\(L=\Graph(\alpha)\)を定める。これにより15個の核を9個の直積型と6個のグラフ型へ
+重複なく分類できる。
+
+\begin{algorithm}[H]
+\caption{楕円曲線直積の局所商}
+\label{alg:product-step}
+\begin{algorithmic}[1]
+\Require \(A=E_1\times E_2\) and a maximal isotropic kernel \(L\subset A[2]\)
+\Ensure An elliptic-product or Jacobian representation, with local isogeny \(q\)
+\State \(L_1\gets L\cap(E_1[2]\times0)\),
+       \(L_2\gets L\cap(0\times E_2[2])\)
+\If{\(\#L_1=\#L_2=2\)}
+  \State \(v_i:E_i\to E'_i\gets\Call{VeluTwoIsogeny}{E_i,L_i}\) \(\ (i=1,2)\)
+  \State \Return \((\mathsf{PState}(E'_1,E'_2),v_1\times v_2,
+                         v_1^\dagger\times v_2^\dagger)\)
+\EndIf
+\State \(\alpha\gets\operatorname{pr}_2\circ
+       (\operatorname{pr}_1|_L)^{-1}:E_1[2]\to E_2[2]\)
+\State \(\mathcal V\gets\{v:E_1\simeq E_2:v|_{E_1[2]}=\alpha\}\)
+\If{\(\mathcal V\ne\varnothing\)}
+  \State Choose \(v\in\mathcal V\)
+  \State \(q(P,Q)\gets(P+v^{-1}Q,P-v^{-1}Q)\)
+  \State \Return the corresponding elliptic-product representation and \((q,q^\dagger)\)
+\Else
+  \State \((C',f_1,f_2)\gets\Call{HLPConstruction}{E_1,E_2,\alpha}\)
+  \State \(q(P,Q)\gets f_1^*(P)+f_2^*(Q)\in J(C')\)
+  \State \(q^\dagger(D)\gets(f_{1,*}D,f_{2,*}D)\)
+  \State \Return \((\mathsf{JState}(C'),q,q^\dagger)\)
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+同型集合\(\mathcal V\)はWeierstrass方程式間の同型変換を列挙し、2-捩れ上で検査する。
+非同型グラフの場合、HLP構成が返す二本の次数2被覆を有理式として保持する
+\cite{HLP00}。点\(P\in E_i\)の引き戻しは次数2因子であり、二因子をCantor加算して
+被約Mumford表現へ移す。これにより符号を失うlevel-2 theta座標を介さずに
+楕円曲線の直積からJacobianへ評価できる。
+
+\paragraph{基礎体降下と正規化。}
+各構成器は一時拡大\(K/k\)で得た各係数\(z\)について
+\(z^{p^2}=z\)を検査する。Frobenius固定部分の基底に関する線形方程式を解いて\(k\)の
+元へ戻し、検査に失敗した候補は破棄する。Jacobian出力は
+\Cref{eq:quintic-normalization}で五次モデルへ、楕円出力は固定した短Weierstrass正規形へ
+移す。座標変換とその逆を局所写像レコードへ合成するため、後続段は正規化前の座標を
+参照しない。この処理により拡大次数は段をまたいで累積しない。現在の実装では、この検査結果を
+独立した証明書オブジェクトとしては保存しない。
+
+\paragraph{主要な例外式。}
+\Cref{eq:exceptional-degree-constant}の一様上界が被覆する主な点依存条件は次である。
+\begin{itemize}[leftmargin=2em]
+  \item 五次正規化の逆チャートにおける\(u(0)=0\)。
+  \item Richelot通常評価における
+    \(\operatorname{Res}_x(P_{y,1},P_x)=0\)。ここで
+    \(\deg_xP_{y,1}\le3\)、\(\deg_xP_x\le4\)である。
+  \item HLP引き戻しの固定極\(x_E=s_2\)と被覆のMöbius分母。
+  \item Vélu評価におけるアフィン核点と分母の零点。
+  \item 分裂押し出しにおける商写像のMöbius分母と平方正規化分母。
+\end{itemize}
+現在の明示公式による分岐の実装はこれらの分母一覧を構成せず、直接評価が
+\texttt{ArithmeticError}、\texttt{ValueError}、\texttt{ZeroDivisionError}、または
+\texttt{IndexError}を送出した場合に\Cref{alg:translation-evaluation}へ移る。
+\(\Delta=0\)、HLP構成パラメータの零、終域多項式の非平方自由性など、状態全体に依存する
+退化は平行移動では解消しないため、別の構成または入力拒否へ送る。
+
+\paragraph{返り値の検査。}
+三つの非零核点の消去を行う構成では、次数4と合わせて核の一致を確認できる。随伴同種写像を保持する
+構成器の単体試験では、各状態の群演算で生成した複数の点に対して
+\(q^\dagger q(P)=[2]P\)を確認する。これらは回帰試験であり、分岐処理の返り値に付随する
+形式証明書ではない。任意の有効入力を扱えることは、これらの回帰試験ではなく
+\Cref{lem:complete-local-quotient}のtheta座標フォールバックから従う。

@@ -1,0 +1,101 @@
+\section{公開成果物の監査}
+\label{sec:author-artifact}
+
+解析対象は、著者所属組織の公開リポジトリ
+\url{https://github.com/College-of-Computing/Gluing_ODH}のコミット
+\texttt{e3c2c53}に含まれる\texttt{HOGIDH\_SageMath.zip}である
+\cite{AuthorArtifact}。書庫にはCPython 3.12のバイトコードが含まれる一方、対応する
+ソースコードは含まれない。バイトコードには三水準の名称、指数430/600/740、積から
+Jacobianへのgluing処理、およびSageMath 10.6の元ソースパスが残る。解析には、バイトコード
+から復元した制御フローと式を用いた。公開配布物を特定するSHA-256を次に示す。
+\begin{quote}\footnotesize
+配布書庫：\\
+\texttt{741d75bdf0bbff0dc47b165ef448b2a288bd86c3cfafa40d6d2fe22ff9a41ade}\par
+バイトコード：\\
+\texttt{78e429c9e51b8ddd1c9399882921701b72b34a8f893f01eb0a0a8181dd84e353}\par
+\end{quote}
+解析対象は公開場所、コミット、書庫名、およびこれらのハッシュ値で特定される。
+復元手順、検査スクリプト、および復元結果の証明書は
+\url{https://github.com/quantumshiro/HGIDH-Attack}で公開する
+\cite{AttackArtifact}。
+
+公開実装は固定素数を埋め込まず、所定の下限ビット長を満たす最初の素数を探索する。
+
+\begin{table}[tb]
+  \centering
+  \caption{公開実装が生成するパラメータ。}
+  \label{tab:artifact-parameters}
+  \begin{tabular}{lrrrr}
+    \toprule
+    水準 & 論文表記 & \(a\) & \(f\) & 実測\(p\)ビット長\\
+    \midrule
+    I   & 434 & 430 & 533  & 440\\
+    III & 610 & 600 & 1248 & 611\\
+    V   & 751 & 740 & 1065 & 751\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+鍵生成は高位数点\(R_1,R_2\)を作るが、gluingへ渡される入力は
+\[
+ ([2^{a-1}]R_1,[2^{a-1}]Q_1,
+  [2^{a-1}]R_2,[2^{a-1}]P_2)
+\]
+の一組だけである。四入力はすべて2-捩れ点であり、gluingは一回しか行われないため、
+長さ\(a\)の同種写像鎖は存在しない。
+従って、この公開実装は\Cref{thm:list-recovery}が仮定する高位数の秘密同種写像を
+実装していない。四つの秘密スカラーの偶奇だけが局所gluingへ到達し、同じ偶奇を持つ
+異なるスカラーの組は同じ公開対象を生成した。
+
+高位数の同種写像鎖が存在しないことに加え、公開点評価にも別の破綻がある。三水準すべてで、
+公開実装が返した二公開点は同一で
+\begin{equation}
+ D_P=D_Q=(x^2+x+i,2x+3)
+ \label{eq:artifact-fixed-divisor}
+\end{equation}
+だった。さらに自身が返す曲線\(h\)に対して
+\[
+ v^2\not\equiv h\pmod u
+\]
+であり、有効なMumford因子類ではない。したがってV2とV3の両方に失敗し、
+仕様準拠の検証器は随伴核攻撃を開始する前に拒否しなければならない。
+
+この無効な組が全実行で一致する理由は、因子類の加算と倍算に共通する例外処理にある。
+復元された算術は、多項式環\(R=k[x]\)において
+\begin{equation}
+ u_3=\frac{u_1u_2}{d^2},\qquad
+ v_3\equiv w\pmod{u_3}
+ \label{eq:artifact-parent-ring-failure}
+\end{equation}
+を順に計算する。第一式の除算は、商が多項式であっても\(u_3\)の親環を
+\(\operatorname{Frac}(R)\)へ変える。そのため第二式で必要なEuclid剰余が定義されず、
+例外が生じる。\(d=0\)の場合は第一式の段階で例外になる。
+
+例外処理は、いずれの場合も\Cref{eq:artifact-fixed-divisor}の固定値を返す。
+従って、gluing曲線の構成自体が成功することを条件に、任意の無作為基底、
+任意の秘密スカラー、および任意の評価点で像は同じ固定組になる。この主張は三つの
+有限体で親環と例外の発生箇所を動的に検査し、復元した構文木の静的検査でも確認した。
+
+同じ代替値は共有値評価にも使われるため、共有因子も常に
+\Cref{eq:artifact-fixed-divisor}である。公開実装の係数字列化、
+1000回のハッシュ、切り詰めを再現し、公開鍵も秘密鍵も用いずに
+\Cref{tab:artifact-session-keys}の値を得た。
+
+\begin{table}[tb]
+  \centering
+  \caption{公開成果物から再現した固定セッション鍵。}
+  \label{tab:artifact-session-keys}
+  \begin{tabularx}{\linewidth}{l>{\ttfamily\footnotesize}X}
+    \toprule
+    水準 & 回復鍵（hex）\\
+    \midrule
+    I & 5ce0763edda98847f51af9a0ade03f20\\
+    III & 96d88b7587b656a219a9d4e3fa38b8761d85d654a905e443\\
+    V & f82e10011677c19896d88b7587b656a219a9d4e3fa38b8761d85d654a905e443\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+公開実装はSageの\texttt{str()}をハッシュするため、16進値は実行環境の表示規則に
+依存し得る。しかし共有値が固定されるという破綻はバージョンに依存しない。標的の
+実行環境で同じ公開表示とハッシュを実行すれば鍵を計算できる。

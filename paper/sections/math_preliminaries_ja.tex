@@ -1,0 +1,615 @@
+\section{数学の準備}
+\label{sec:preliminaries}
+
+本節では、HGIDH の記述と本稿の鍵回復解析に必要な記号を固定する。
+とくに、主偏極に関する随伴同種写像、最大等方部分群、種数 \(2\) Jacobian の
+Mumford 表現、および \(2\) 冪同種写像鎖を区別して定義する。
+以下、\(p>3\) を素数とし、
+\begin{equation}
+  k=\F_{p^2},
+  \qquad
+  N=2^a,
+  \qquad
+  R=\Z/N\Z
+  \label{eq:base-notation}
+\end{equation}
+とおく。さらに \(N\mid p+1\) を仮定する。
+有限体 \(k\) の代数閉包を \(\bar{k}\) と書き、有限群または有限群スキーム
+\(G\) の位数を \(\#G\) で表す。本稿で扱う捩れ次数はすべて \(p\) と互いに
+素であるため、捩れ群スキームとその \(\bar{k}\)-点を必要に応じて同一視する。
+
+\subsection{主偏極に関する随伴同種写像とWeilペアリング}
+\label{subsec:polarization}
+
+\(k\) 上のアーベル多様体 \(A\) の双対アーベル多様体を
+\(\widehat A\) とする。偏極とは、豊富な線束から誘導される同種写像
+\[
+  \lambda_A:A\longrightarrow\widehat A
+\]
+である。\(\lambda_A\) が同型であるとき、\((A,\lambda_A)\) を
+主偏極付きアーベル多様体という \cite{BL04}。
+以下では principally polarized abelian surface を \(\PPAS\) と略記する。
+楕円曲線 \(E_1,E_2\) の標準主偏極を \(\lambda_1,\lambda_2\) とすると、
+直積 \(E_1\times E_2\) には積偏極
+\[
+  \lambda_{\mathrm{prod}}=\lambda_1\times\lambda_2
+\]
+が入る。
+
+同種写像 \(\phi:A\to B\) の双対同種写像を
+\[
+  \widehat\phi:\widehat B\longrightarrow\widehat A
+\]
+とする。主偏極 \(\lambda_A,\lambda_B\) を固定したとき、これらの主偏極に関する
+随伴同種写像を
+\begin{equation}
+  \boxed{
+    \phi^\dagger
+    =
+    \lambda_A^{-1}\circ\widehat\phi\circ\lambda_B:
+    B\longrightarrow A
+  }
+  \label{eq:polarized-dual}
+\end{equation}
+と定義する。\(A=B\)、\(\lambda_A=\lambda_B\)で\(\phi\in\End(A)\)の場合に限り、
+\(\phi\mapsto\phi^\dagger\)は\(\End(A)\)上のRosati対合である
+\cite[Sec.~2.2]{KLPT2}。
+\cref{fig:polarized-dual} は、双対同種写像と随伴同種写像の関係を示す。
+
+\begin{figure}[tb]
+  \centering
+  \begin{tikzcd}[
+    column sep=8.5em,
+    row sep=4.6em,
+    cells={nodes={font=\Large}}
+  ]
+    A
+      \arrow[r,"\phi"]
+      \arrow[d,"\lambda_A"']
+      &
+    B
+      \arrow[d,"\lambda_B"]
+      \arrow[dl,phantom,"\textstyle \phi^\dagger
+        =\lambda_A^{-1}\widehat\phi\lambda_B"
+        description,near start]
+      \\
+    \widehat A
+      &
+    \widehat B
+      \arrow[l,"\widehat\phi"']
+  \end{tikzcd}
+  \caption{双対同種写像 \(\widehat\phi\) と、主偏極に関する随伴同種写像
+    \(\phi^\dagger\) の関係。}
+  \label{fig:polarized-dual}
+\end{figure}
+
+\(\phi\) が偏極倍率 \(m\) を持つ、すなわち
+\[
+  \phi^*\lambda_B
+  =
+  \widehat\phi\circ\lambda_B\circ\phi
+  =
+  m\lambda_A
+\]
+を満たすならば、
+\begin{equation}
+  \boxed{
+    \phi^\dagger\circ\phi=[m]_A,
+    \qquad
+    \phi\circ\phi^\dagger=[m]_B
+  }
+  \label{eq:dual-identities}
+\end{equation}
+が成立する。ここで \([m]_A\) は \(A\) 上の \(m\) 倍写像である。
+次元を \(g=\dim A\) とすると
+\[
+  \deg[m]_A=m^{2g}
+\]
+であるから、\cref{eq:dual-identities} を満たす同種写像の次数は
+\(m^g\) である。したがって、アーベル曲面上の偏極付き
+\((N,N)\)-isogeny は
+\begin{equation}
+  \deg\phi=N^2,
+  \qquad
+  \#\ker\phi=N^2
+  \label{eq:degree-polarized-isogeny}
+\end{equation}
+を満たす。最後の等式では \(p\nmid N\) による分離性を用いた。
+
+随伴同種写像の核を扱うため、次に捩れ群上のWeilペアリングを固定する。
+\label{subsec:isotropic}
+
+\(n\) を \(p\) と互いに素な正整数とする。次元 \(g\) のアーベル多様体
+について、幾何学的 \(n\)-捩れ群は
+\[
+  A[n]\simeq(\Z/n\Z)^{2g}
+\]
+である。主偏極 \(\lambda_A\) は非退化な交代ペアリング
+\[
+  e_{\lambda_A,n}:
+  A[n]\times A[n]\longrightarrow\muN_n
+\]
+を定める。本稿ではこれを単に \(e_n\) と書くことがある。
+
+部分群 \(K\subseteq A[n]\) が等方であるとは、すべての \(P,Q\in K\)
+に対して
+\[
+  e_n(P,Q)=1
+\]
+となることをいう。等方部分群 \(K\) が包含関係について極大であるとき、
+\(K\) を最大等方部分群という。アーベル曲面では、自由な最大等方部分群は
+\[
+  K\simeq(\Z/n\Z)^2,
+  \qquad
+  \#K=n^2
+\]
+となる。
+
+最大等方部分群による商は、偏極付き同種写像を与える。
+すなわち、\(\PPAS\) \((A,\lambda_A)\) と最大等方部分群
+\(K\subset A[n]\) に対し、商写像
+\[
+  q:A\longrightarrow B=A/K
+\]
+には、
+\[
+  q^*\lambda_B=n\lambda_A
+\]
+を満たす主偏極 \(\lambda_B\) が入る。したがって
+\begin{equation}
+  q^\dagger q=[n]_A,
+  \qquad
+  qq^\dagger=[n]_B,
+  \qquad
+  \ker q=K.
+  \label{eq:quotient-polarization}
+\end{equation}
+本稿では、抽象商 \(A/K\) の存在と、座標を用いた商写像の
+構成・評価を区別する。前者は最大等方部分群による主偏極商の理論
+から従う\cite{BL04}。後者は後述する局所\((2,2)\)-商の補題で扱う計算問題である。
+
+\subsection{反等長写像のグラフとしてのgluing kernel}
+\label{subsec:graph-kernel}
+
+\(E_1,E_2\) を \(k\) 上の楕円曲線とし、
+\[
+  A=E_1\times E_2
+\]
+に積偏極を入れる。各 \(E_i[N]\) にWeilペアリングに関するシンプレクティック基底
+\[
+  (P_i,Q_i),
+  \qquad
+  e_N(P_i,Q_i)=\zeta_N
+\]
+を固定する。写像
+\[
+  \alpha:E_1[N]\longrightarrow E_2[N]
+\]
+が反等長、または反シンプレクティックであるとは、
+\[
+  e_N(\alpha(P),\alpha(Q))
+  =
+  e_N(P,Q)^{-1}
+\]
+がすべての \(P,Q\in E_1[N]\) に対して成立することをいう。
+\(\alpha\) のグラフ
+\begin{equation}
+  K_\alpha
+  =
+  \Graph(\alpha)
+  =
+  \{(T,\alpha(T)):T\in E_1[N]\}
+  \subset A[N]
+  \label{eq:graph-alpha}
+\end{equation}
+は積Weilペアリングに関する最大等方部分群である \cite{FK91,BL04}。
+
+選んだ基底に関する \(\alpha\) の行列を
+\[
+  M=
+  \begin{pmatrix}
+    m_{11}&m_{12}\\
+    m_{21}&m_{22}
+  \end{pmatrix}
+  \in\operatorname{GL}_2(R)
+\]
+とし、列ベクトルの規約
+\[
+  \alpha(P_1)=m_{11}P_2+m_{21}Q_2,
+  \qquad
+  \alpha(Q_1)=m_{12}P_2+m_{22}Q_2
+\]
+を用いる。
+\[
+  J_2=
+  \begin{pmatrix}
+    0&1\\
+    -1&0
+  \end{pmatrix}
+\]
+とおけば、反等長条件は
+\begin{equation}
+  M^{\mathsf T}J_2M=-J_2
+  \label{eq:antisymplectic-matrix}
+\end{equation}
+である。\(2\times2\) 行列では
+\(M^{\mathsf T}J_2M=(\det M)J_2\) であるから、
+\cref{eq:antisymplectic-matrix} は
+\[
+  \det M\equiv-1\pmod N
+\]
+と同値である。対応する秘密核を
+\begin{equation}
+  \boxed{
+    K_M=
+    \left\langle
+      (P_1,m_{11}P_2+m_{21}Q_2),
+      (Q_1,m_{12}P_2+m_{22}Q_2)
+    \right\rangle
+  }
+  \label{eq:secret-kernel}
+\end{equation}
+と書く。
+
+商 \(A/K_M\) は \(\PPAS\) である。ただし、その主偏極が常に既約とは
+限らない。既約な場合、\(\bar k\) 上では種数 \(2\) 曲線の Jacobian となる。
+可約な場合は、積偏極を持つ二つの楕円曲線の直積となる。この区別は、
+同種写像鎖の途中に楕円曲線の直積が現れる場合を扱うために必要である。
+
+\subsection{種数 \texorpdfstring{\(2\)}{2} Jacobianの座標と局所商}
+\label{subsec:mumford}
+
+標数が \(2\) でない体上の滑らかな種数 \(2\) 超楕円曲線は、適切な座標を
+選べば
+\[
+  C:y^2=h(x),
+  \qquad
+  \deg h\in\{5,6\},
+\]
+と書ける。ここで \(h\) は平方因子を持たない。曲線 \(C\) の Jacobian
+\[
+  J(C)=\Pic^0(C)
+\]
+は次元 \(2\) の主偏極アーベル多様体であり、その標準主偏極を
+\(\lambda_C\) とする。
+
+以後、Jacobianは有理 Weierstrass 点を無限遠点に移した奇数次数モデル
+\begin{equation}
+  C:y^2=h(x),
+  \qquad
+  \deg h=5
+  \label{eq:odd-model}
+\end{equation}
+を基本とする。このとき、各 \(J(C)(k)\) の元は一意な被約 Mumford 表現
+\[
+  D=(u(x),v(x))
+\]
+を持つ。その条件は
+\begin{equation}
+  \begin{gathered}
+    u\text{ はモニック},
+    \qquad
+    \deg u\le2,
+    \qquad
+    \deg v<\deg u,\\
+    v^2\equiv h\pmod u
+  \end{gathered}
+  \label{eq:mumford-conditions}
+\end{equation}
+である \cite{Kun24}。単位元は \((1,0)\) で表す。加法と被約化には
+Cantor のアルゴリズムを用いる。次数 \(6\) モデルに遭遇した場合は、
+有理 Weierstrass 点を選んで \cref{eq:odd-model} へ正規化してから、
+同じ表現へ戻す。
+
+Mumford 表現は点の一意表現を与えるが、同種写像の有理式がすべての点で
+同一のアフィンチャートにより評価できることまでは保証しない。評価式の分母が
+消える点では、別チャート、代数的対応による押し出し、または
+後述する\cref{eq:random-translation} のランダム平行移動を用いる。
+
+Mumford表現を採用すると、最大等方\(2\)-捩れ核による局所商はRichelot
+対応として具体化できる。ただし商偏極が可約になる場合と、入力自体が
+楕円曲線の直積である場合を含めるには四つの遷移を区別する必要がある。
+
+\(L\subset J(C)[2]\) を最大等方部分群とする。六つの Weierstrass 点を
+三つの対に分割すると、対応する二次分割を
+\[
+  h(x)=G_1(x)G_2(x)G_3(x),
+  \qquad
+  \deg G_i\le2
+\]
+と表せる。各 \(G_i\) の係数行列式を
+\[
+  \Delta
+  =
+  \det(g_{i,j})_{1\le i\le3,\;0\le j\le2}
+\]
+とする。
+
+\(\Delta\ne0\) なら、Richelot対応により商は再び種数 \(2\)
+Jacobian となる \cite{Ric36,Kun24}。ここでは
+\[
+  \begin{aligned}
+    H_1&=G_2'G_3-G_2G_3',\\
+    H_2&=G_3'G_1-G_3G_1',\\
+    H_3&=G_1'G_2-G_1G_2'
+  \end{aligned}
+\]
+を用い、終域曲線は twist と定数倍の規約を除いて
+\[
+  C':y^2=\Delta^{-1}H_1H_2H_3
+\]
+で与えられる。\(\Delta=0\) の場合、これは単なる公式上のゼロ除算ではない。
+商偏極が可約となり、終域は積偏極付き楕円曲線直積になる。
+
+したがって、\(2\)-isogeny の局所計算は
+\cref{fig:four-transitions} の四つの遷移を持つ。
+
+\begin{figure}[tb]
+  \centering
+  \begin{tikzpicture}[node distance=32mm and 43mm]
+    \node[jacstate]  (Ji)  {\(J(C_i)\)\\Jacobian state};
+    \node[jacstate, right=of Ji] (Jj)
+      {\(J(C_{i+1})\)\\Jacobian state};
+    \node[prodstate, below=of Ji] (Pi)
+      {\(E_{1,i}\times E_{2,i}\)\\Elliptic product};
+    \node[prodstate, right=of Pi] (Pj)
+      {\(E_{1,i+1}\times E_{2,i+1}\)\\Elliptic product};
+
+    \draw[maparrow]
+      (Ji) -- node[above,annotation] {J--J\\Richelot} (Jj);
+    \draw[maparrow,densely dashed]
+      (Pi) -- node[below,annotation] {P--P\\Vélu / split} (Pj);
+    \draw[maparrow,densely dotted]
+      (Ji) to[bend right=8]
+      node[below left,annotation] {J--P\\splitting} (Pj);
+    \draw[maparrow,dash dot]
+      (Pi) to[bend right=8]
+      node[above left,annotation] {P--J\\gluing} (Jj);
+  \end{tikzpicture}
+  \caption{スカラーFrobenius条件を満たす\(\PPAS\)に対する局所
+    \((2,2)\)-isogeny の四遷移。各段で表現を切り替える。}
+  \label{fig:four-transitions}
+\end{figure}
+
+楕円直積表現における最大等方部分群は、二つの位数 \(2\) 部分群の直積型と、
+反等長写像 \(E_1[2]\to E_2[2]\) のグラフ型に分かれる。直積型は二本の
+楕円曲線 \(2\)-isogeny として計算できる。グラフ型は、一般には gluing に
+より Jacobian を生成し、楕円曲線間の同型から誘導されて退化する場合には
+楕円曲線の直積に戻る。これらの構成には Howe--Leprévost--Poonen の
+\(2\)-gluing 公式を用いる \cite{HLP00}。Jacobian 間の既知核鎖と例外的
+Mumford 入力の評価には Kunzweiler の公式を利用できる \cite{Kun24}。
+Theta座標でJacobianと楕円曲線の直積を扱う方法は
+Dartois--Maino--Pope--Robert により与えられている \cite{DMPR23}。さらに
+Dequay--Lubiczは、核とtheta構造の相対位置に制限を置かない同種写像アルゴリズムを
+与えており、level~4における\(2\)-isogenyにも適用できる\cite{DequayLubicz26}。
+
+\Cref{fig:four-transitions} の中間曲面は、次節のスカラーFrobenius条件を満たし、
+Jacobian座標または楕円直積座標で表される。
+
+\subsection{スカラーFrobeniusを持つ
+  \texorpdfstring{\(\PPAS\)}{PPAS}}
+\label{subsec:scalar-frobenius}
+
+\(k=\F_{p^2}\) 上のアーベル曲面 \(A\) の \(p^2\)-Frobenius を
+\(\pi_A\) とする。スカラーFrobeniusを持つ状態空間を
+\begin{equation}
+  \mathcal S_p
+  =
+  \left\{
+    (A,\lambda_A):
+    \dim A=2,\
+    \lambda_A\text{ は主偏極},\
+    \pi_A=[-p]
+  \right\}
+  \label{eq:scalar-frobenius-class}
+\end{equation}
+と定める。
+
+\begin{definition}[\(\mathcal S_p\)の計算表現]
+\label{def:admissible}
+\((A,\lambda_A)\in\mathcal S_p\)の計算表現は、次の条件を満たすものとする。
+\begin{enumerate}[label=(\roman*),leftmargin=2.7em]
+  \item \(A\) は種数 \(2\) Jacobian、楕円曲線二本の直積、または対称level~4
+    theta零点と\(A[8]\)の基底として表示される。
+  \item 群演算、必要なWeilペアリング、および各局所商に用いる座標変換が
+    計算可能である。
+  \item 一つの中間曲面、点、および固定次数の局所写像は
+    \(O(1)\) 個の \(k\)-元により表される。
+\end{enumerate}
+\end{definition}
+
+スカラーFrobenius条件は、この集合が商操作の下で閉じることを保証する。
+\(k\) 上で定義された同種写像 \(q:A\to B\) に対し
+\[
+  q\circ\pi_A=\pi_B\circ q
+\]
+である。\(\pi_A=[-p]\) ならば、\(q\) の全射性により
+\begin{equation}
+  \pi_B=[-p]
+  \label{eq:frobenius-preservation}
+\end{equation}
+が従う。
+
+\begin{lemma}[準同型の有理性]
+\label{lem:hom-rationality}
+\(A,B\in\mathcal S_p\) ならば、
+\begin{equation}
+  \Hom_{\bar k}(A,B)=\Hom_k(A,B)
+  \label{eq:hom-rationality}
+\end{equation}
+である。
+\end{lemma}
+
+\begin{proof}
+\(f:A_{\bar k}\to B_{\bar k}\) を幾何学的準同型とする。
+Frobenius 共役について
+\[
+  \pi_B\circ f=f^{(p^2)}\circ\pi_A
+\]
+が成立する。両 Frobenius に \([-p]\) を代入すると
+\[
+  [-p]\circ f=f^{(p^2)}\circ[-p]
+\]
+となる。整数倍写像は準同型と可換であり、\([-p]\) は全射なので、
+\(f=f^{(p^2)}\) を得る。したがって \(f\) は \(k\) 上で定義される。
+\end{proof}
+
+\Cref{lem:hom-rationality} は、幾何学的な積分解の射影、楕円因子間の同型、
+および偏極付き自己同型が \(k\) 上へ降下することを含意する。
+幾何学的閉体上では、アーベル曲面の主偏極は、種数 \(2\) Jacobian に由来
+する既約偏極か、二つの楕円曲線の積偏極に分かれる。後者の射影冪等元は
+\cref{lem:hom-rationality} により \(k\) 上で定義されるため、
+\(\mathcal S_p\)の商を扱う際に、非分裂Weil restrictionを別の表現として追加する必要はない。
+ただし、特定の座標公式で選ぶ平方根や正規化定数が自動的に \(k\) に属する
+ことまでは意味しない。
+
+スカラーFrobenius条件から有理捩れについても強い結論が得られる。
+\begin{equation}
+  A(k)
+  =
+  \ker(\pi_A-[1])
+  =
+  \ker[-(p+1)]
+  =
+  A[p+1].
+  \label{eq:rational-pplusone-torsion}
+\end{equation}
+したがって
+\begin{equation}
+  \#A(k)=(p+1)^4,
+  \qquad
+  A[N]\subseteq A(k).
+  \label{eq:rational-N-torsion}
+\end{equation}
+\(p+1=Nf\) と書けば、
+\begin{equation}
+  [f]:A(k)\twoheadrightarrow A[N]
+  \label{eq:cofactor-map}
+\end{equation}
+は全射である。よって \(A(k)\) 上の一様標本を \(f\) 倍すると、
+\(A[N]\) 上の一様標本が得られる。
+
+Jacobian表現では、\(-p\equiv1\pmod2\) により Frobenius は \(J[2]\) 上で
+恒等写像として作用する。種数 \(2\) では六つの Weierstrass 点への置換作用が
+\(J[2]\) 上の作用へ忠実に埋め込まれ、
+\[
+  S_6\simeq\operatorname{Sp}_4(\F_2)
+\]
+となる。したがって六つの Weierstrass 点はすべて \(k\)-有理である。
+この事実により、各Jacobian表現を \(k\) 上の次数 \(5\) モデルへ
+正規化できる。
+
+\(\mathcal S_p\)が局所商で閉じることにより、高位数核を固定次数の同種写像鎖として表現できる。
+
+\(A_0\in\mathcal S_p\)を\Cref{def:admissible}の表現で与え、
+\[
+  H_0=\langle D_1,D_2\rangle
+  \simeq(\Z/2^a\Z)^2
+  \subset A_0[2^a]
+\]
+を最大等方部分群とする。残余指数が \(r=a-i\) の第 \(i\) 段階で
+\[
+  H_i\simeq(\Z/2^r\Z)^2
+\]
+とする。このとき次段の局所核は
+\begin{equation}
+  L_i=H_i[2]=[2^{r-1}]H_i
+  \simeq(\Z/2\Z)^2
+  \label{eq:local-kernel}
+\end{equation}
+である。\(L_i\) を核とする偏極付き \((2,2)\)-isogeny を
+\[
+  q_i:A_i\longrightarrow A_{i+1}=A_i/L_i
+\]
+とし、
+\[
+  H_{i+1}=q_i(H_i)
+\]
+と置く。準同型定理から
+\[
+  H_{i+1}
+  \simeq H_i/L_i
+  \simeq(\Z/2^{r-1}\Z)^2
+\]
+である。これを \(a\) 回反復した合成
+\begin{equation}
+  \psi
+  =
+  q_{a-1}\circ\cdots\circ q_0:
+  A_0\longrightarrow A_a
+  \label{eq:local-chain}
+\end{equation}
+は
+\begin{equation}
+  \ker\psi=H_0,
+  \qquad
+  \psi^\dagger\psi=[2^a]_{A_0}
+  \label{eq:chain-identities}
+\end{equation}
+を満たす。
+
+\begin{figure}[tb]
+  \centering
+  \begin{tikzpicture}[
+      node distance=20mm,
+      state/.append style={minimum width=30mm}
+    ]
+    \node[state] (A0) {\(A_0\)\\\(H_0\simeq(\Z/2^a\Z)^2\)};
+    \node[state, right=of A0] (A1)
+      {\(A_1\)\\\(H_1\simeq(\Z/2^{a-1}\Z)^2\)};
+    \node[right=8mm of A1] (dots) {\(\cdots\)};
+    \node[state, right=8mm of dots] (Aa)
+      {\(A_a=A_0/H_0\)\\\(H_a=\{0\}\)};
+
+    \draw[localmap]
+      (A0) -- node[above] {\(q_0\)} (A1);
+    \draw[localmap]
+      (A1) -- node[above] {\(q_1\)} (dots);
+    \draw[localmap]
+      (dots) -- node[above] {\(q_{a-1}\)} (Aa);
+
+    \node[kernel, above=12mm of A0] (L0)
+      {\(L_0=[2^{a-1}]H_0\)};
+    \node[kernel, above=12mm of A1] (L1)
+      {\(L_1=[2^{a-2}]H_1\)};
+    \draw[->,densely dashed] (L0) -- (A0);
+    \draw[->,densely dashed] (L1) -- (A1);
+  \end{tikzpicture}
+  \caption{高位数核 \(H_0\) を \(a\) 個の最大等方 \(2\)-捩れ核
+    \(L_i\) へ逐次縮約する局所同種写像鎖。各 \(A_i\) は
+    Jacobian表現、楕円直積表現、またはlevel~4 theta表現を取る。}
+  \label{fig:power-chain}
+\end{figure}
+
+アルゴリズムは、\(\psi\) を次数 \(2^{2a}\) の単一の展開済み有理式として保持しない。
+固定次数の局所写像列 \((q_0,\ldots,q_{a-1})\) として保持し、点を逐次評価する。
+この表現により、中間式の指数的膨張を避ける。
+
+
+局所写像の鎖表示では、選択した座標式が例外点で未定義になる可能性を別途扱う。
+局所写像 \(q:A\to B\) の評価式が稠密開集合 \(U\subset A\) 上でのみ
+与えられているとする。\(P\notin U\) であっても、補助点 \(S\) を選び、
+\(S,P+S\in U\) ならば群準同型性から
+\begin{equation}
+  \boxed{q(P)=q(P+S)-q(S)}
+  \label{eq:random-translation}
+\end{equation}
+と評価できる。候補 \(S\) を無作為に選び、両辺の評価が定義された
+場合だけ結果を受理するLas Vegas 型確率アルゴリズムを用いる。これは常に正しい出力を
+返し、期待多項式時間で停止する。公式全体が曲線パラメータ
+上で退化する場合には、\cref{eq:random-translation} ではなく、
+level~4 theta座標の一般商アルゴリズムへ切り替える。
+
+計算量はビット演算で測る。有限体演算、固定次数多項式の因数分解、
+平方根抽出、定数次拡大、theta前処理、および一回の局所商構成が期待
+\(\operatorname{poly}(\log p)\) 時間で実行できるものとする。
+入力点を \(t\) 個同時に押し出す場合、単純な再倍算スケジュールでも、
+全鎖の計算量は
+\begin{equation}
+  O\!\left((a^2+at)\operatorname{poly}(\log p)\right)
+  \label{eq:chain-complexity}
+\end{equation}
+となる。ここで \(O(a^2)\) は各段の局所 \(2\)-捩れ核を得るための倍算、
+\(O(at)\) は \(t\) 点を \(a\) 個の局所写像で評価する費用である。
+各状態を定数個の有限体元で正規化して保持するため、中間表現の大きさは
+各段で \(O(\log p)\) ビットに抑えられる。
